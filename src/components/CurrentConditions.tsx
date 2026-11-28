@@ -83,6 +83,10 @@ export default function CurrentConditions({
   const currentTideHeight = currentTideState?.height ?? null;
   const currentTideTrend = currentTideState?.trend ?? null;
   const currentTimeLabel = formatHourHHMM(currentPoint.time);
+  const currentStarsLabel = getStarsLabel(currentRating.stars, {
+    effectiveHeight: currentRating.estimatedHeight,
+    effectiveEnergyKj: currentEnergy.kj,
+  });
 
   const showCopiedFeedback = () => {
     setCopied(true);
@@ -109,6 +113,7 @@ export default function CurrentConditions({
       tideHeight: currentTideHeight,
       tideTrend: currentTideTrend,
       stars: currentRating.stars,
+      starsLabel: currentStarsLabel,
       url,
     });
 
@@ -233,7 +238,9 @@ export default function CurrentConditions({
                   {degToCompass(currentSecondarySwell.direction)}
                 </span>
                 {currentSecondarySwell.isWindWave && (
-                  <span className="text-[11px] text-zinc-400">viento</span>
+                  <span className="text-[11px] text-zinc-400 whitespace-nowrap">
+                    mar de viento
+                  </span>
                 )}
               </div>
             )}
@@ -402,7 +409,7 @@ export default function CurrentConditions({
               ))}
             </div>
             <div className="text-xs font-normal text-zinc-600 mt-1.5">
-              {getStarsLabel(currentRating.stars)}
+              {currentStarsLabel}
             </div>
           </div>
         </div>

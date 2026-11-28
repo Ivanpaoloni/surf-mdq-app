@@ -80,20 +80,33 @@ export function getEnergySegmentColor(level: 1 | 2 | 3 | 4): string {
   return 'bg-amber-500';
 }
 
-export function getStarsLabel(stars: number): string {
-  if (stars === 0) return 'Muy chico';
+export function getStarsLabel(
+  stars: number,
+  options?: { effectiveHeight?: number; effectiveEnergyKj?: number }
+): string {
+  if (stars === 0) {
+    if (options) {
+      const h = options.effectiveHeight;
+      const e = options.effectiveEnergyKj;
+      const isTooSmall =
+        (typeof h === 'number' && Number.isFinite(h) && h < 0.35) ||
+        (typeof e === 'number' && Number.isFinite(e) && e < 25);
+      return isTooSmall ? 'Plato' : 'Malo';
+    }
+    return 'Plato';
+  }
   if (stars === 1) return 'Flojo';
   if (stars === 2) return 'Surfeable';
   if (stars === 3) return 'Bueno';
   if (stars === 4) return 'Muy bueno';
-  return 'Épico';
+  return 'Clásico';
 }
 
 export function formatWindQualityLabel(quality: WindQuality | string): string {
   if (quality === 'calm') return 'Calmo';
-  if (quality === 'offshore') return 'Offshore';
-  if (quality === 'cross') return 'Cross';
-  return 'Onshore';
+  if (quality === 'offshore') return 'Terral';
+  if (quality === 'cross') return 'Cruzado';
+  return 'Maral';
 }
 
 export function getWindTextColor(quality: string): string {
@@ -120,6 +133,7 @@ export interface ShareReportParams {
   tideHeight: number | null;
   tideTrend: 'rising' | 'falling' | null;
   stars: number;
+  starsLabel?: string;
   url: string;
 }
 
@@ -140,7 +154,7 @@ export function buildShareReportText(params: ShareReportParams): string {
     `Olas: ${params.swell1Height.toFixed(1)} m · ${Math.round(params.swell1Period)}s ${degToCompass(params.swell1Direction)}`,
     `Viento: ${Math.round(params.windSpeed)} km/h ${degToCompass(params.windDirection)} · ${windLabel}`,
     `Marea: ${tideLine}`,
-    `Valoración: ${params.stars}/5 · ${getStarsLabel(params.stars)}`,
+    `Valoración: ${params.stars}/5 · ${params.starsLabel ?? getStarsLabel(params.stars)}`,
     params.url,
   ].join('\n');
 }
