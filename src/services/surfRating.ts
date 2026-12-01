@@ -1,4 +1,5 @@
 import type { ForecastData } from './openMeteo';
+import { getRepresentativeWeatherCode } from './weather';
 
 export interface SpotConfig {
   id: string;
@@ -572,6 +573,8 @@ export interface DailySummary {
   maxStars: number;
   swellHeight: number;
   windQuality: WindQuality;
+  weatherCode: number | null;
+  maxTemp: number | null;
   isBestDay: boolean;
 }
 
@@ -688,6 +691,8 @@ export function buildDailySummaries(
     maxStars: number;
     swellHeight: number;
     windQuality: WindQuality;
+    weatherCode: number | null;
+    maxTemp: number | null;
     repWindRank: number;
     repEnergyKj: number;
   }
@@ -798,6 +803,20 @@ export function buildDailySummaries(
       repEnergyKj = top.energyKj;
     }
 
+    // Clima diurno (07:00–19:00) con fallback a las horas disponibles del día si ya es de noche
+    const daytimeWeatherHours = validDayHours.filter((item) => {
+      const h = new Date(item.time).getHours();
+      return h >= 7 && h <= 19;
+    });
+    const weatherSample = daytimeWeatherHours.length > 0 ? daytimeWeatherHours : validDayHours;
+    const repWeatherCode = getRepresentativeWeatherCode(weatherSample);
+    const weatherCode = repWeatherCode >= 0 ? repWeatherCode : null;
+
+    const validTemps = weatherSample
+      .map((item) => item.airTemp)
+      .filter((t): t is number => typeof t === 'number' && Number.isFinite(t));
+    const maxTemp = validTemps.length > 0 ? Math.round(Math.max(...validTemps)) : null;
+
     return {
       dayKey,
       shortLabel,
@@ -805,6 +824,8 @@ export function buildDailySummaries(
       maxStars,
       swellHeight: Math.round(repSwellHeight * 10) / 10,
       windQuality: repWindQuality,
+      weatherCode,
+      maxTemp,
       repWindRank,
       repEnergyKj,
     };
@@ -851,6 +872,8 @@ export function buildDailySummaries(
     maxStars: day.maxStars,
     swellHeight: day.swellHeight,
     windQuality: day.windQuality,
+    weatherCode: day.weatherCode,
+    maxTemp: day.maxTemp,
     isBestDay: index === bestDayIndex,
   }));
 }

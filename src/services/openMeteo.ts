@@ -18,6 +18,31 @@ export interface CachedForecast {
   data: ForecastData[];
 }
 
+export type ForecastErrorCode = 'offline' | 'overloaded' | 'timeout' | 'unknown';
+export type StaleFallbackReason = 'overloaded' | 'offline' | 'network';
+
+export class ForecastFetchError extends Error {
+  readonly code: ForecastErrorCode;
+  readonly status?: number;
+  readonly reason?: string;
+
+  constructor(code: ForecastErrorCode, message: string, status?: number, reason?: string) {
+    super(message);
+    this.name = 'ForecastFetchError';
+    this.code = code;
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
+export interface ForecastFetchResult {
+  data: ForecastData[];
+  fetchedAt: number;
+  isStaleFallback: boolean;
+  staleReason: StaleFallbackReason | null;
+  cachedAt: number | null;
+}
+
 export type SwellComponent = SecondarySwellInput;
 
 export interface ForecastData extends HourlyConditions {
@@ -76,10 +101,14 @@ interface OpenMeteoWeatherResponse {
 const MDP_TIDE_DATUM_OFFSET = 0.8;
 const CACHE_PREFIX = 'surfmdq:cache:';
 const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const STALE_CACHE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 10_000;
+const RETRY_DELAY_MS = 1500;
 
 export function readForecastCache(
   spotId: string,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  maxAgeMs: number = CACHE_MAX_AGE_MS
 ): CachedForecast | null {
   try {
     const raw = window.localStorage.getItem(`${CACHE_PREFIX}${spotId}`);
@@ -97,7 +126,7 @@ export function readForecastCache(
 
     const cached = parsed as CachedForecast;
     if (cached.data.length === 0) return null;
-    if (nowMs - cached.fetchedAt > CACHE_MAX_AGE_MS) return null;
+    if (nowMs - cached.fetchedAt > maxAgeMs) return null;
 
     const validData = cached.data
       .filter(
@@ -133,12 +162,129 @@ export function writeForecastCache(
   data: ForecastData[],
   fetchedAt: number
 ): void {
+  if (data.length === 0) return;
   try {
     const payload: CachedForecast = { fetchedAt, data };
     window.localStorage.setItem(`${CACHE_PREFIX}${spotId}`, JSON.stringify(payload));
   } catch {
     // Ignorar errores por cuota llena o modo privado
   }
+}
+
+function isOfflineNavigator(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+function isOverloadedReason(reason: string | undefined): boolean {
+  if (!reason) return false;
+  const lower = reason.toLowerCase();
+  return (
+    lower.includes('overload') ||
+    lower.includes('limit') ||
+    lower.includes('busy') ||
+    lower.includes('too many') ||
+    lower.includes('temporarily unavailable')
+  );
+}
+
+function normalizeForecastError(err: unknown): ForecastFetchError {
+  if (err instanceof ForecastFetchError) return err;
+  if (isOfflineNavigator()) {
+    return new ForecastFetchError('offline', 'Sin conexión a internet.');
+  }
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return new ForecastFetchError('timeout', 'Tiempo de espera agotado.');
+  }
+  return new ForecastFetchError(
+    'unknown',
+    err instanceof Error ? err.message : 'Error inesperado al consultar Open-Meteo.'
+  );
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<T> {
+  if (isOfflineNavigator()) {
+    throw new ForecastFetchError('offline', 'Sin conexión a internet.');
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: controller.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ForecastFetchError('timeout', 'Tiempo de espera agotado.');
+    }
+    if (isOfflineNavigator()) {
+      throw new ForecastFetchError('offline', 'Sin conexión a internet.');
+    }
+    throw new ForecastFetchError('unknown', 'Error de red al consultar Open-Meteo.');
+  } finally {
+    clearTimeout(timer);
+  }
+
+  // Inspeccionar siempre el cuerpo JSON (incluso en 200, 429 o 5xx) para detectar { error: true, reason }
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // Cuerpo no JSON
+  }
+
+  const hasApiError =
+    body !== null &&
+    typeof body === 'object' &&
+    (body as { error?: unknown }).error === true;
+  const apiReason =
+    body !== null &&
+    typeof body === 'object' &&
+    typeof (body as { reason?: unknown }).reason === 'string'
+      ? (body as { reason: string }).reason
+      : undefined;
+
+  if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
+    throw new ForecastFetchError(
+      'overloaded',
+      apiReason ?? `Open-Meteo saturado (HTTP ${res.status}).`,
+      res.status,
+      apiReason
+    );
+  }
+
+  if (hasApiError) {
+    if (isOverloadedReason(apiReason)) {
+      throw new ForecastFetchError(
+        'overloaded',
+        apiReason ?? 'Open-Meteo está temporalmente saturado.',
+        res.status,
+        apiReason
+      );
+    }
+    throw new ForecastFetchError(
+      'unknown',
+      apiReason ?? 'Error devuelto por Open-Meteo.',
+      res.status,
+      apiReason
+    );
+  }
+
+  if (!res.ok || body === null) {
+    throw new ForecastFetchError(
+      'unknown',
+      `Respuesta inválida de Open-Meteo (HTTP ${res.status}).`,
+      res.status,
+      apiReason
+    );
+  }
+
+  return body as T;
 }
 
 const MARINE_MAP_WAVE_PARAMS =
@@ -477,25 +623,25 @@ export function getDailyTidePeaks(forecast: ForecastData[]): Record<string, Tide
   return byDate;
 }
 
-export async function fetchForecast(spot: SpotConfig): Promise<ForecastData[]> {
+async function fetchForecastOnce(spot: SpotConfig): Promise<ForecastData[]> {
   const { lat, lon } = spot;
 
   const marineNoaaUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=${MARINE_WAVE_PARAMS}&models=ncep_gfswave025&cell_selection=sea&forecast_days=5&timezone=auto`;
   const marineBaseUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=${MARINE_BASE_FORECAST_PARAMS}&cell_selection=sea&forecast_days=5&timezone=auto`;
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=${WEATHER_FORECAST_PARAMS}&daily=sunrise,sunset&forecast_days=5&timezone=auto`;
 
-  const [marineNoaaData, marineBaseRes, weatherRes] = await Promise.all([
-    fetch(marineNoaaUrl)
-      .then((res) => (res.ok ? (res.json() as Promise<OpenMeteoMarineResponse>) : null))
-      .catch(() => null),
-    fetch(marineBaseUrl),
-    fetch(weatherUrl),
+  const [marineNoaaData, marineBaseData, weatherData] = await Promise.all([
+    fetchJsonWithTimeout<OpenMeteoMarineResponse>(marineNoaaUrl).catch(() => null),
+    fetchJsonWithTimeout<OpenMeteoMarineResponse>(marineBaseUrl),
+    fetchJsonWithTimeout<OpenMeteoWeatherResponse>(weatherUrl),
   ]);
 
-  const marineBaseData: OpenMeteoMarineResponse = await marineBaseRes.json();
-  const weatherData: OpenMeteoWeatherResponse = await weatherRes.json();
-
-  if (!marineBaseData.hourly) return [];
+  if (!marineBaseData.hourly || !weatherData.hourly || marineBaseData.hourly.time.length === 0) {
+    throw new ForecastFetchError(
+      'unknown',
+      'Open-Meteo devolvió datos horarios incompletos.'
+    );
+  }
 
   const mergedMarine = mergeWaveHourly(marineNoaaData?.hourly, marineBaseData.hourly);
 
@@ -563,7 +709,74 @@ export async function fetchForecast(spot: SpotConfig): Promise<ForecastData[]> {
     });
   }
 
+  if (conditions.length === 0) {
+    throw new ForecastFetchError('unknown', 'No se recibieron registros horarios de pronóstico.');
+  }
+
   return conditions;
+}
+
+export async function fetchForecast(spot: SpotConfig): Promise<ForecastFetchResult> {
+  let lastError: ForecastFetchError;
+
+  try {
+    const data = await fetchForecastOnce(spot);
+    const fetchedAt = Date.now();
+    writeForecastCache(spot.id, data, fetchedAt);
+    return {
+      data,
+      fetchedAt,
+      isStaleFallback: false,
+      staleReason: null,
+      cachedAt: null,
+    };
+  } catch (err) {
+    lastError = normalizeForecastError(err);
+
+    // Un único reintento tras 1500 ms solo en 'overloaded' o 'timeout' (nunca en HTTP 400 ni 'offline')
+    const shouldRetry =
+      (lastError.code === 'overloaded' || lastError.code === 'timeout') &&
+      lastError.status !== 400 &&
+      !isOfflineNavigator();
+
+    if (shouldRetry) {
+      await delay(RETRY_DELAY_MS);
+      try {
+        const data = await fetchForecastOnce(spot);
+        const fetchedAt = Date.now();
+        writeForecastCache(spot.id, data, fetchedAt);
+        return {
+          data,
+          fetchedAt,
+          isStaleFallback: false,
+          staleReason: null,
+          cachedAt: null,
+        };
+      } catch (retryErr) {
+        lastError = normalizeForecastError(retryErr);
+      }
+    }
+  }
+
+  // Fallback stale-if-error: devolver caché guardado de hasta 48 hs sin sobreescribir el caché bueno
+  const staleCached = readForecastCache(spot.id, Date.now(), STALE_CACHE_MAX_AGE_MS);
+  if (staleCached) {
+    const staleReason: StaleFallbackReason =
+      lastError.code === 'overloaded'
+        ? 'overloaded'
+        : lastError.code === 'offline'
+          ? 'offline'
+          : 'network';
+    return {
+      data: staleCached.data,
+      fetchedAt: staleCached.fetchedAt,
+      isStaleFallback: true,
+      staleReason,
+      cachedAt: staleCached.fetchedAt,
+    };
+  }
+
+  throw lastError;
 }
 
 // Trae el estado actual de todas las playas en un solo request por lote (NOAA con fallback)

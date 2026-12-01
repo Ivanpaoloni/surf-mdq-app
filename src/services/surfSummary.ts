@@ -8,6 +8,7 @@ import {
   type WindQuality,
 } from './surfRating';
 import { degToCompass, formatHourHHMM, parseClockToHours } from '../utils/surfFormat';
+import { getRepresentativeWeatherCode, getWeatherLabel } from './weather';
 
 export type DayPeriodId = 'morning' | 'midday' | 'afternoon';
 
@@ -19,6 +20,9 @@ export interface PeriodSummary {
   hasBestWindow: boolean;
   text: string;
   tideNote: string | null;
+  weatherCode: number | null;
+  weatherLabel: string;
+  tempLabel: string | null;
 }
 
 export interface DayTextSummary {
@@ -387,6 +391,27 @@ export function buildDayTextSummary(
     });
 
     const hasData = slotHours.length > 0;
+    const repWeatherCode = hasData ? getRepresentativeWeatherCode(slotHours) : -1;
+    const weatherCode = repWeatherCode >= 0 ? repWeatherCode : null;
+    const weatherLabel = weatherCode !== null ? getWeatherLabel(weatherCode) : '';
+
+    let tempLabel: string | null = null;
+    if (hasData) {
+      const temps = slotHours
+        .map((h) => h.airTemp)
+        .filter((t): t is number => typeof t === 'number' && Number.isFinite(t));
+      if (temps.length > 0) {
+        const minT = Math.round(Math.min(...temps));
+        const maxT = Math.round(Math.max(...temps));
+        if (maxT - minT >= 3) {
+          tempLabel = `${minT}°–${maxT}°`;
+        } else {
+          const avgT = temps.reduce((sum, t) => sum + t, 0) / temps.length;
+          tempLabel = `${Math.round(avgT)}°`;
+        }
+      }
+    }
+
     periods[def.id] = {
       id: def.id,
       label: def.label,
@@ -395,6 +420,9 @@ export function buildDayTextSummary(
       hasBestWindow: hasData && windowTouchesPeriod(bestWindow, def.startHour, def.endHour),
       text: hasData ? buildPeriodText(slotHours, spot) : 'Sin datos disponibles para esta franja.',
       tideNote: hasData ? buildTideNote(slotHours, dayPeaks, def.startHour, def.endHour) : null,
+      weatherCode,
+      weatherLabel,
+      tempLabel,
     };
   }
 

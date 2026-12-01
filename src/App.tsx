@@ -7,8 +7,10 @@ import {
   getDailyTidePeaks,
   getCurrentTideState,
   readForecastCache,
-  writeForecastCache,
+  ForecastFetchError,
   type ForecastData,
+  type ForecastErrorCode,
+  type StaleFallbackReason,
   type TidePeak,
 } from './services/openMeteo';
 import {
@@ -114,7 +116,9 @@ export default function App() {
     status: 'ready' | 'error';
     data: ForecastData[];
     fetchedAt: number;
-    error: string | null;
+    isStaleFallback: boolean;
+    staleReason: StaleFallbackReason | null;
+    errorCode: ForecastErrorCode | null;
   } | null>(null);
 
   // Estado compartido bajo demanda de todos los spots (reutilizado entre Mapa y "Mejores ahora")
@@ -165,8 +169,18 @@ export default function App() {
 
   const loading = !hasNetworkResult && !cachedEntry;
   const isRefreshing = !hasNetworkResult && cachedEntry !== null;
-  const offlineError = isNetworkError && cachedEntry !== null ? forecastState.error : null;
-  const blockingError = isNetworkError && cachedEntry === null ? forecastState.error : null;
+  const staleReason: StaleFallbackReason | null =
+    isNetworkReady && forecastState.isStaleFallback
+      ? forecastState.staleReason
+      : isNetworkError && cachedEntry !== null
+        ? forecastState.errorCode === 'overloaded'
+          ? 'overloaded'
+          : forecastState.errorCode === 'offline'
+            ? 'offline'
+            : 'network'
+        : null;
+  const blockingErrorCode: ForecastErrorCode | null =
+    isNetworkError && cachedEntry === null ? (forecastState.errorCode ?? 'unknown') : null;
 
   const needsSpotsBatch = activeTab === 'map' || isTopSpotsOpen;
   const hasBatchResult =
@@ -228,30 +242,33 @@ export default function App() {
     }
   }, [stepHours]);
 
-  // Cargar pronóstico (stale-while-revalidate) con protección contra race conditions
+  // Cargar pronóstico (stale-while-revalidate + stale-if-error hasta 48h) con protección contra race conditions
   useEffect(() => {
     let cancelled = false;
     const spotId = selectedSpot.id;
     const attempt = retryCount;
 
     fetchForecast(selectedSpot)
-      .then((data) => {
+      .then((result) => {
         if (cancelled) return;
         const freshNow = Date.now();
-        writeForecastCache(spotId, data, freshNow);
         setNowMs(freshNow);
         setForecastState({
           spotId,
           attempt,
           status: 'ready',
-          data,
-          fetchedAt: freshNow,
-          error: null,
+          data: result.data,
+          fetchedAt: result.fetchedAt,
+          isStaleFallback: result.isStaleFallback,
+          staleReason: result.staleReason,
+          errorCode: null,
         });
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (cancelled) return;
         const failNow = Date.now();
+        const errorCode: ForecastErrorCode =
+          err instanceof ForecastFetchError ? err.code : 'unknown';
         setNowMs(failNow);
         setForecastState({
           spotId,
@@ -259,7 +276,9 @@ export default function App() {
           status: 'error',
           data: [],
           fetchedAt: failNow,
-          error: 'No pudimos cargar el pronóstico. Revisá tu conexión e intentá de nuevo.',
+          isStaleFallback: false,
+          staleReason: null,
+          errorCode,
         });
       });
 
@@ -422,7 +441,7 @@ export default function App() {
           isMapTab ? 'shrink-0' : 'sticky top-0'
         } z-20 bg-white/95 backdrop-blur-md border-b border-zinc-200`}
       >
-        <div className="max-w-7xl mx-auto px-4 py-2.5 space-y-2.5 lg:space-y-0">
+        <div className="max-w-7xl mx-auto px-4 py-2.5">
           <div className="flex items-center justify-between gap-2 md:gap-4">
             <div className="flex items-center gap-4 lg:gap-6 shrink-0">
               <div className="flex items-center gap-2 shrink-0">
@@ -521,34 +540,17 @@ export default function App() {
                     href={selectedSpot.camUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden lg:inline-flex items-center gap-1.5 h-9 text-xs font-medium text-zinc-800 hover:text-zinc-950 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 px-3 rounded-xl transition-colors shrink-0"
+                    title="Ver cámara en vivo"
+                    aria-label="Ver cámara en vivo"
+                    className="inline-flex items-center justify-center gap-1.5 w-9 h-9 lg:w-auto lg:px-3 text-xs font-medium text-slate-800 hover:text-slate-950 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors shrink-0"
                   >
-                    <Video size={14} strokeWidth={1.75} className="text-zinc-600" />
-                    Cámara
+                    <Video size={15} strokeWidth={1.75} className="text-slate-600" />
+                    <span className="hidden lg:inline">Cámara</span>
                   </a>
                 )}
               </div>
             )}
           </div>
-
-          {/* Fila secundaria en mobile/tablet (< lg): selector de intervalo y cámara */}
-          {activeTab === 'forecast' && (
-            <div className="flex items-center justify-between gap-2 lg:hidden">
-              {renderStepButtons()}
-
-              {selectedSpot.camUrl && (
-                <a
-                  href={selectedSpot.camUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-800 hover:text-zinc-950 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 px-3 py-1.5 rounded-xl transition-colors"
-                >
-                  <Video size={14} strokeWidth={1.75} className="text-zinc-600" />
-                  Cámara
-                </a>
-              )}
-            </div>
-          )}
         </div>
       </header>
 
@@ -563,17 +565,33 @@ export default function App() {
                   Consultando boyas y satélites...
                 </p>
               </div>
-            ) : blockingError ? (
+            ) : blockingErrorCode ? (
               <div
                 role="alert"
                 className="max-w-md mx-auto bg-white border border-zinc-200 rounded-2xl p-6 my-8 text-center space-y-3"
               >
                 <div className="mx-auto w-9 h-9 rounded-full bg-rose-50 border border-rose-200/70 flex items-center justify-center">
-                  <AlertCircle size={18} strokeWidth={1.75} className="text-rose-600" />
+                  {blockingErrorCode === 'offline' ? (
+                    <WifiOff size={18} strokeWidth={1.75} className="text-rose-600" />
+                  ) : (
+                    <AlertCircle size={18} strokeWidth={1.75} className="text-rose-600" />
+                  )}
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-zinc-900">Error de conexión</p>
-                  <p className="text-sm font-normal text-zinc-600">{blockingError}</p>
+                  <p className="text-sm font-medium text-zinc-900">
+                    {blockingErrorCode === 'overloaded'
+                      ? 'Servidor de pronóstico saturado'
+                      : blockingErrorCode === 'offline'
+                        ? 'Sin conexión'
+                        : 'Error al cargar el pronóstico'}
+                  </p>
+                  <p className="text-sm font-normal text-zinc-600">
+                    {blockingErrorCode === 'overloaded'
+                      ? 'Open-Meteo está temporalmente sobrecargado. Esperá un momento e intentá de nuevo.'
+                      : blockingErrorCode === 'offline'
+                        ? 'Revisá tu conexión a internet e intentá de nuevo.'
+                        : 'No pudimos obtener datos actualizados en este momento. Intentá de nuevo en unos segundos.'}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -585,51 +603,68 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-                {/* Columna izquierda: Condiciones actuales + curva de marea de hoy (sticky en desktop) */}
-                <div className="lg:col-span-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto no-scrollbar space-y-3">
-                  {/* Aviso no bloqueante cuando se muestran datos cacheados sin señal */}
-                  {offlineError && (
-                    <div
-                      role="status"
-                      className="flex items-center justify-between gap-3 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3 py-2.5 text-amber-900"
-                    >
-                      <div className="flex items-start gap-2 min-w-0 flex-1">
+              <div className="space-y-4">
+                {/* Banner discreto cuando se muestran datos cacheados por falla/saturación (stale-if-error) */}
+                {staleReason && (
+                  <div
+                    role="status"
+                    className="flex items-center justify-between gap-3 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3 py-2.5 text-amber-900"
+                  >
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                      {staleReason === 'offline' ? (
                         <WifiOff
                           size={14}
                           strokeWidth={1.75}
                           className="text-amber-700 shrink-0 mt-0.5"
                         />
-                        <div className="min-w-0 leading-snug">
-                          <div className="text-xs font-medium text-amber-900">Sin conexión</div>
-                          {lastUpdatedText && (
-                            <div className="text-[11px] font-normal text-amber-800/80 tabular-nums mt-0.5">
-                              Última actualización: {lastUpdatedText}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleRetryForecast}
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 text-xs text-amber-900 hover:bg-amber-50 font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                      >
-                        <RotateCw size={11} strokeWidth={1.75} />
-                        Reintentar
-                      </button>
+                      ) : (
+                        <AlertCircle
+                          size={14}
+                          strokeWidth={1.75}
+                          className="text-amber-700 shrink-0 mt-0.5"
+                        />
+                      )}
+                      <p className="min-w-0 text-xs leading-snug text-amber-900 tabular-nums">
+                        <span className="font-medium">
+                          {staleReason === 'overloaded'
+                            ? 'Open-Meteo está temporalmente saturado'
+                            : staleReason === 'offline'
+                              ? 'Sin conexión'
+                              : 'No pudimos actualizar ahora'}
+                        </span>
+                        <span className="text-amber-700/70 mx-1">·</span>
+                        <span className="text-amber-800/90">
+                          {staleReason === 'offline'
+                            ? 'Mostrando pronóstico guardado'
+                            : 'Mostrando datos guardados'}
+                          {lastUpdatedText ? ` (${lastUpdatedText})` : ''}
+                        </span>
+                      </p>
                     </div>
-                  )}
+                    <button
+                      type="button"
+                      onClick={handleRetryForecast}
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 text-xs text-amber-900 hover:bg-amber-50 font-medium transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    >
+                      <RotateCw size={11} strokeWidth={1.75} />
+                      Reintentar
+                    </button>
+                  </div>
+                )}
 
-                  {currentHourItem && (
-                    <CurrentConditions
-                      spot={selectedSpot}
-                      currentPoint={currentHourItem}
-                      currentTideState={currentTideState}
-                      nextTidePeak={nextTidePeak}
-                      updatedLabel={offlineError ? null : updatedLabel}
-                      onOpenTideModal={openTideModal}
-                    />
-                  )}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+                  {/* Columna izquierda: Condiciones actuales + curva de marea de hoy (sticky en desktop) */}
+                  <div className="lg:col-span-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto no-scrollbar space-y-3">
+                    {currentHourItem && (
+                      <CurrentConditions
+                        spot={selectedSpot}
+                        currentPoint={currentHourItem}
+                        currentTideState={currentTideState}
+                        nextTidePeak={nextTidePeak}
+                        updatedLabel={staleReason ? null : updatedLabel}
+                        onOpenTideModal={openTideModal}
+                      />
+                    )}
 
                   {/* Curva de marea de hoy inline (solo desktop) */}
                   {hasTodayTideData && (
@@ -703,9 +738,9 @@ export default function App() {
                     />
                   )}
 
-                  {/* Selector de intervalo en desktop (sin engrosar el header sticky) */}
-                  <div className="hidden lg:flex items-center justify-between gap-2">
-                    <span className="text-xs font-normal text-zinc-500 uppercase tracking-wider px-1">
+                  {/* Selector de intervalo sobre el pronóstico horario (mobile y desktop) */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-sm font-semibold text-slate-700 px-1">
                       Pronóstico horario
                     </span>
                     {renderStepButtons()}
@@ -725,6 +760,7 @@ export default function App() {
                     onFocusHour={(time) => setExpandedTime(time)}
                     onOpenTideModal={openTideModal}
                   />
+                  </div>
                 </div>
               </div>
             )}

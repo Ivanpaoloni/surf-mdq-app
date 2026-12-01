@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { DayPeriodId, DayTextSummary } from '../services/surfSummary';
+import { isStormWeatherCode } from '../services/weather';
+import WeatherIcon from './WeatherIcon';
 import { ArrowDown, Star, Waves } from 'lucide-react';
 
 interface DailySummaryCardProps {
@@ -29,27 +31,28 @@ export default function DailySummaryCard({
       : summary.defaultPeriod;
 
   const activePeriod = summary.periods[activePeriodId];
+  const isStorm = isStormWeatherCode(activePeriod.weatherCode);
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 space-y-3">
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3">
       {/* Encabezado: fecha completa + acceso directo a las horas */}
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-zinc-900">{summary.fullDateLabel}</h3>
+        <h3 className="text-sm font-semibold text-slate-900">{summary.fullDateLabel}</h3>
         <button
           type="button"
           onClick={() => onScrollToDay(summary.dateKey)}
-          className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-800 transition-colors cursor-pointer rounded-md px-1.5 py-0.5 -mr-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800 transition-colors cursor-pointer rounded-md px-1.5 py-0.5 -mr-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
         >
           Ver horas
-          <ArrowDown size={12} strokeWidth={2} />
+          <ArrowDown size={13} strokeWidth={2} />
         </button>
       </div>
 
-      {/* Selector de 3 franjas diurnas */}
+      {/* Selector de 3 franjas diurnas con área táctil cómoda en mobile */}
       <div
         role="tablist"
         aria-label="Franjas del día"
-        className="grid grid-cols-3 gap-1 bg-zinc-100 p-0.5 rounded-xl border border-zinc-200/80"
+        className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80"
       >
         {PERIOD_ORDER.map((id) => {
           const period = summary.periods[id];
@@ -63,24 +66,24 @@ export default function DailySummaryCard({
               aria-selected={isSelected}
               disabled={!period.hasData}
               onClick={() => setSelection({ scopeKey, period: id })}
-              className={`inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-xs transition-colors tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 ${
+              className={`inline-flex items-center justify-center gap-1 min-h-10 sm:min-h-0 px-2 py-1.5 rounded-lg text-xs transition-colors tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 ${
                 !period.hasData
-                  ? 'text-zinc-400 opacity-50 cursor-not-allowed'
+                  ? 'text-slate-400 opacity-50 cursor-not-allowed'
                   : isSelected
-                    ? 'bg-white text-zinc-900 font-medium shadow-xs cursor-pointer'
-                    : 'text-zinc-600 hover:text-zinc-900 font-normal cursor-pointer'
+                    ? 'bg-white text-slate-950 font-semibold shadow-xs cursor-pointer'
+                    : 'text-slate-600 hover:text-slate-950 font-medium cursor-pointer'
               }`}
             >
               <span className="truncate">
                 {period.label}
-                <span className="hidden sm:inline text-[11px] font-normal text-zinc-400">
+                <span className="hidden sm:inline text-[11px] font-normal text-slate-500">
                   {' '}
                   · {period.rangeLabel}
                 </span>
               </span>
               {period.hasBestWindow && (
                 <Star
-                  size={10}
+                  size={11}
                   strokeWidth={2}
                   fill="currentColor"
                   aria-label="Contiene la mejor ventana"
@@ -93,13 +96,46 @@ export default function DailySummaryCard({
       </div>
 
       {/* Cuerpo del resumen */}
-      <p className="text-sm leading-relaxed text-zinc-700">{activePeriod.text}</p>
+      <p className="text-sm md:text-[15px] leading-relaxed text-slate-800">{activePeriod.text}</p>
 
-      {/* Referencia discreta de marea */}
-      {activePeriod.tideNote && (
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500 pt-2 border-t border-zinc-100 tabular-nums">
-          <Waves size={12} strokeWidth={1.75} className="text-sky-600 shrink-0" />
-          <span>{activePeriod.tideNote}</span>
+      {/* Chips de metadatos: clima de la franja + referencia de marea */}
+      {(activePeriod.weatherCode !== null ||
+        activePeriod.tempLabel !== null ||
+        activePeriod.tideNote !== null) && (
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 tabular-nums">
+          {(activePeriod.weatherCode !== null || activePeriod.tempLabel !== null) && (
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs ${
+                isStorm
+                  ? 'bg-amber-50/90 border-amber-200/90 text-amber-900'
+                  : 'bg-slate-50 border-slate-200/80 text-slate-700'
+              }`}
+            >
+              <WeatherIcon
+                code={activePeriod.weatherCode}
+                isNight={false}
+                className="w-4.5 h-4.5 shrink-0"
+              />
+              {activePeriod.tempLabel && (
+                <span className="font-semibold text-slate-900">{activePeriod.tempLabel}</span>
+              )}
+              {activePeriod.tempLabel && activePeriod.weatherLabel && (
+                <span className="text-slate-300">·</span>
+              )}
+              {activePeriod.weatherLabel && (
+                <span className={isStorm ? 'font-semibold text-amber-900' : 'font-medium text-slate-700'}>
+                  {activePeriod.weatherLabel}
+                </span>
+              )}
+            </div>
+          )}
+
+          {activePeriod.tideNote && (
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 text-xs font-medium text-slate-700">
+              <Waves size={14} strokeWidth={1.75} className="text-sky-600 shrink-0" />
+              <span>{activePeriod.tideNote}</span>
+            </div>
+          )}
         </div>
       )}
     </div>

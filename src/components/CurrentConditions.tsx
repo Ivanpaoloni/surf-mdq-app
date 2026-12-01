@@ -142,19 +142,19 @@ export default function CurrentConditions({
   };
 
   return (
-    <section aria-label="Condiciones actuales" className="space-y-2">
+    <section aria-label="Condiciones actuales" className="space-y-2.5">
       <div className="px-1 h-7 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium text-zinc-600">Condiciones actuales</h2>
+        <h2 className="text-sm font-semibold text-slate-700">Condiciones actuales</h2>
         <div className="relative flex items-center gap-1.5 shrink-0">
           {copied && (
             <span
               role="status"
-              className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-white"
+              className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white"
             >
               Copiado
             </span>
           )}
-          <span className="text-xs font-normal text-zinc-500 tabular-nums">
+          <span className="text-xs font-medium text-slate-600 tabular-nums">
             {currentTimeLabel}
           </span>
           <button
@@ -162,12 +162,12 @@ export default function CurrentConditions({
             onClick={handleShare}
             aria-label="Compartir parte"
             title="Compartir parte"
-            className="p-1 -mr-1 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/60 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+            className="p-1 -mr-1 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-slate-200/60 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
           >
             {copied ? (
-              <Check size={14} strokeWidth={2} className="text-emerald-600" />
+              <Check size={15} strokeWidth={2} className="text-emerald-600" />
             ) : (
-              <Share2 size={14} strokeWidth={1.75} />
+              <Share2 size={15} strokeWidth={1.75} />
             )}
           </button>
         </div>
@@ -175,24 +175,24 @@ export default function CurrentConditions({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 tabular-nums">
         {/* 1. Swell (2 cols) */}
-        <div className="col-span-2 bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-2">
-          <div className="text-[11px] font-normal text-zinc-500">Swell</div>
+        <div className="col-span-2 bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+          <div className="text-xs font-medium text-slate-500">Swell</div>
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-100 border border-zinc-200 text-[11px] font-medium text-zinc-700 shrink-0">
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 shrink-0">
                 1
               </span>
-              <span className="text-lg font-semibold text-zinc-900 leading-none">
+              <span className="text-xl font-bold text-slate-900 leading-none">
                 {currentPrimarySwell.height.toFixed(1)}
-                <span className="text-xs font-normal text-zinc-500 ml-0.5">m</span>
+                <span className="text-xs font-medium text-slate-500 ml-0.5">m</span>
               </span>
-              <span className="text-zinc-300">·</span>
-              <span className="text-sm font-normal text-zinc-700">
+              <span className="text-slate-300">·</span>
+              <span className="text-sm font-medium text-slate-700">
                 {Math.round(currentPrimarySwell.period)} s
               </span>
-              <span className="text-zinc-300">·</span>
-              <span className="inline-flex items-center gap-1 text-sm font-normal text-zinc-700">
+              <span className="text-slate-300">·</span>
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-slate-700">
                 <ArrowDown
                   size={14}
                   strokeWidth={2}
@@ -212,14 +212,16 @@ export default function CurrentConditions({
             </div>
 
             {currentSecondarySwell && (
-              <div className="flex items-center gap-2 flex-wrap text-sm font-normal text-zinc-600">
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-100 border border-zinc-200 text-[11px] font-normal text-zinc-500 shrink-0">
+              <div className="flex items-center gap-2 flex-wrap text-sm font-normal text-slate-700">
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-600 shrink-0">
                   2
                 </span>
-                <span>{currentSecondarySwell.height.toFixed(1)} m</span>
-                <span className="text-zinc-300">·</span>
+                <span className="font-medium text-slate-800">
+                  {currentSecondarySwell.height.toFixed(1)} m
+                </span>
+                <span className="text-slate-300">·</span>
                 <span>{Math.round(currentSecondarySwell.period)} s</span>
-                <span className="text-zinc-300">·</span>
+                <span className="text-slate-300">·</span>
                 <span className="inline-flex items-center gap-1">
                   <ArrowDown
                     size={13}
@@ -238,7 +240,7 @@ export default function CurrentConditions({
                   {degToCompass(currentSecondarySwell.direction)}
                 </span>
                 {currentSecondarySwell.isWindWave && (
-                  <span className="text-[11px] text-zinc-400 whitespace-nowrap">
+                  <span className="text-xs text-slate-500 whitespace-nowrap">
                     mar de viento
                   </span>
                 )}
@@ -248,30 +250,30 @@ export default function CurrentConditions({
         </div>
 
         {/* 2. Viento */}
-        <div className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-1.5">
-          <div className="text-[11px] font-normal text-zinc-500">Viento</div>
+        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+          <div className="text-xs font-medium text-slate-500">Viento</div>
           <div>
-            <div className="flex items-center gap-1.5 text-base font-medium text-zinc-900 leading-snug">
+            <div className="flex items-center gap-1.5 text-lg font-bold text-slate-900 leading-snug">
               <span
                 aria-hidden="true"
                 className={`h-2 w-2 rounded-full shrink-0 ${getWindDotColor(currentRating.windQuality)}`}
               />
               <span>
                 {Math.round(currentPoint.windSpeed)}{' '}
-                <span className="text-xs font-normal text-zinc-500">km/h</span>
+                <span className="text-xs font-medium text-slate-500">km/h</span>
               </span>
             </div>
-            <div className="flex items-center gap-1 text-xs font-normal mt-1">
+            <div className="flex items-center gap-1 text-xs font-medium mt-1">
               <ArrowDown
-                size={12}
+                size={13}
                 strokeWidth={2}
                 className={getWindTextColor(currentRating.windQuality)}
                 style={{ transform: `rotate(${currentPoint.windDirection}deg)` }}
               />
-              <span className="text-zinc-700">
+              <span className="text-slate-700">
                 {degToCompass(currentPoint.windDirection)}
               </span>
-              <span className="text-zinc-300">·</span>
+              <span className="text-slate-300">·</span>
               <span className={getWindTextColor(currentRating.windQuality)}>
                 {formatWindQualityLabel(currentRating.windQuality)}
               </span>
@@ -284,17 +286,17 @@ export default function CurrentConditions({
           type="button"
           onClick={() => onOpenTideModal(currentPoint.time.slice(0, 10))}
           aria-label="Abrir gráfico interactivo de marea"
-          className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-1.5 text-left cursor-pointer hover:border-zinc-300 active:bg-zinc-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+          className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2 text-left cursor-pointer hover:border-slate-300 active:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
         >
           <div className="flex items-center justify-between gap-1 w-full">
-            <span className="text-[11px] font-normal text-zinc-500">Marea</span>
-            <ChevronRight size={13} strokeWidth={1.75} className="text-zinc-400" />
+            <span className="text-xs font-medium text-slate-500">Marea</span>
+            <ChevronRight size={14} strokeWidth={1.75} className="text-slate-400" />
           </div>
           <div>
             {currentTideHeight !== null ? (
-              <div className="text-base font-medium text-zinc-900 leading-snug">
+              <div className="text-lg font-bold text-slate-900 leading-snug">
                 {currentTideHeight.toFixed(1)}{' '}
-                <span className="text-xs font-normal text-zinc-500">m</span>
+                <span className="text-xs font-medium text-slate-500">m</span>
                 {currentTideTrend && (
                   <span className="ml-1 text-sky-700">
                     {currentTideTrend === 'rising' ? '↑' : '↓'}
@@ -302,17 +304,17 @@ export default function CurrentConditions({
                 )}
               </div>
             ) : (
-              <div className="text-sm font-normal text-zinc-500">—</div>
+              <div className="text-sm font-medium text-slate-500">—</div>
             )}
 
             {currentTideTrend && (
-              <div className="text-xs font-normal text-zinc-600 mt-0.5">
+              <div className="text-xs font-medium text-slate-700 mt-0.5">
                 {currentTideTrend === 'rising' ? 'Subiendo' : 'Bajando'}
               </div>
             )}
 
             {nextTidePeak && (
-              <div className="text-[11px] font-normal text-zinc-500 mt-0.5 truncate">
+              <div className="text-xs font-normal text-slate-600 mt-0.5 truncate">
                 {nextTidePeak.type === 'high' ? 'Pleamar' : 'Bajamar'}{' '}
                 {formatHourHHMM(nextTidePeak.time)} · {nextTidePeak.height.toFixed(1)} m
               </div>
@@ -321,15 +323,15 @@ export default function CurrentConditions({
         </button>
 
         {/* 4. Energía (combinada S1 + S2) */}
-        <div className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-1.5">
-          <div className="text-[11px] font-normal text-zinc-500">Energía</div>
+        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+          <div className="text-xs font-medium text-slate-500">Energía</div>
           <div>
             <div className="flex items-baseline justify-between gap-1">
-              <span className="text-base font-medium text-zinc-900 leading-snug">
+              <span className="text-lg font-bold text-slate-900 leading-snug">
                 {currentEnergy.kj}{' '}
-                <span className="text-xs font-normal text-zinc-500">kJ</span>
+                <span className="text-xs font-medium text-slate-500">kJ</span>
               </span>
-              <span className="text-xs font-normal text-zinc-600 capitalize">
+              <span className="text-xs font-medium text-slate-600 capitalize">
                 {currentEnergy.label}
               </span>
             </div>
@@ -344,7 +346,7 @@ export default function CurrentConditions({
                   className={`h-1.5 flex-1 rounded-full ${
                     seg <= currentEnergy.level
                       ? getEnergySegmentColor(currentEnergy.level)
-                      : 'bg-zinc-200'
+                      : 'bg-slate-200'
                   }`}
                 />
               ))}
@@ -353,23 +355,23 @@ export default function CurrentConditions({
         </div>
 
         {/* 5. Clima + Agua y Traje */}
-        <div className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-1.5">
-          <div className="text-[11px] font-normal text-zinc-500">Clima</div>
-          <div className="space-y-1">
+        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+          <div className="text-xs font-medium text-slate-500">Clima</div>
+          <div className="space-y-1.5">
             {(currentAirTemp !== null || currentWeatherLabel) && (
               <div className="flex items-center gap-1.5 min-w-0">
                 <WeatherIcon
                   code={currentPoint.weatherCode}
                   isNight={currentIsNight}
-                  className="w-4 h-4 shrink-0"
+                  className="w-5 h-5 shrink-0"
                 />
                 {currentAirTemp !== null && (
-                  <span className="text-base font-medium text-zinc-900 leading-none shrink-0">
+                  <span className="text-lg font-bold text-slate-900 leading-none shrink-0">
                     {Math.round(currentAirTemp)}°
                   </span>
                 )}
                 {currentWeatherLabel && (
-                  <span className="text-xs font-normal text-zinc-600 truncate">
+                  <span className="text-sm font-medium text-slate-700 truncate">
                     {currentWeatherLabel}
                   </span>
                 )}
@@ -377,16 +379,16 @@ export default function CurrentConditions({
             )}
 
             {(currentWaterTemp !== null || currentWetsuit) && (
-              <div className="flex items-center gap-1 text-xs font-normal text-zinc-600 flex-wrap">
-                <Droplets size={12} strokeWidth={1.75} className="text-sky-600 shrink-0" />
+              <div className="flex items-center gap-1 text-xs font-normal text-slate-600 flex-wrap">
+                <Droplets size={13} strokeWidth={1.75} className="text-sky-600 shrink-0" />
                 {currentWaterTemp !== null && (
                   <span>Agua {Math.round(currentWaterTemp)}°</span>
                 )}
                 {currentWaterTemp !== null && currentWetsuit && (
-                  <span className="text-zinc-300">·</span>
+                  <span className="text-slate-300">·</span>
                 )}
                 {currentWetsuit && (
-                  <span className="text-zinc-700 font-medium">{currentWetsuit}</span>
+                  <span className="text-slate-700 font-semibold">{currentWetsuit}</span>
                 )}
               </div>
             )}
@@ -394,45 +396,45 @@ export default function CurrentConditions({
         </div>
 
         {/* 6. Valoración */}
-        <div className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-1.5">
-          <div className="text-[11px] font-normal text-zinc-500">Valoración</div>
+        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+          <div className="text-xs font-medium text-slate-500">Valoración</div>
           <div>
             <div className="flex items-center gap-0.5">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
-                  size={14}
+                  size={15}
                   strokeWidth={1.75}
                   fill={i < currentRating.stars ? 'currentColor' : 'none'}
-                  className={i < currentRating.stars ? 'text-amber-500' : 'text-zinc-300'}
+                  className={i < currentRating.stars ? 'text-amber-500' : 'text-slate-300'}
                 />
               ))}
             </div>
-            <div className="text-xs font-normal text-zinc-600 mt-1.5">
+            <div className="text-xs font-semibold text-slate-700 mt-1.5">
               {currentStarsLabel}
             </div>
           </div>
         </div>
 
         {/* 7. Sol */}
-        <div className="bg-white border border-zinc-200 rounded-xl p-3 flex flex-col justify-between gap-1.5">
-          <div className="text-[11px] font-normal text-zinc-500">Sol</div>
-          <div className="space-y-1 text-xs font-normal text-zinc-700">
+        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+          <div className="text-xs font-medium text-slate-500">Sol</div>
+          <div className="space-y-1 text-xs font-normal text-slate-700">
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 text-zinc-500">
+              <span className="inline-flex items-center gap-1 text-slate-600">
                 <Sunrise size={13} strokeWidth={1.75} className="text-amber-500" />
                 Amanecer
               </span>
-              <span className="font-medium text-zinc-900">
+              <span className="font-semibold text-slate-900">
                 {currentPoint.sunrise ?? '—'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 text-zinc-500">
+              <span className="inline-flex items-center gap-1 text-slate-600">
                 <Sunset size={13} strokeWidth={1.75} className="text-orange-500" />
                 Atardecer
               </span>
-              <span className="font-medium text-zinc-900">
+              <span className="font-semibold text-slate-900">
                 {currentPoint.sunset ?? '—'}
               </span>
             </div>
@@ -441,7 +443,7 @@ export default function CurrentConditions({
       </div>
 
       {updatedLabel && (
-        <p className="px-1 text-xs font-normal text-zinc-400 tabular-nums">{updatedLabel}</p>
+        <p className="px-1 text-xs font-normal text-slate-600 tabular-nums">{updatedLabel}</p>
       )}
     </section>
   );

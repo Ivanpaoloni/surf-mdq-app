@@ -5,10 +5,12 @@ import {
   CloudMoon,
   Cloud,
   CloudFog,
+  CloudDrizzle,
   CloudRain,
   CloudSnow,
   CloudLightning,
 } from 'lucide-react';
+import { getWeatherMeta } from '../services/weather';
 
 interface WeatherIconProps {
   code: number | null | undefined;
@@ -21,37 +23,39 @@ export default function WeatherIcon({
   isNight = false,
   className = 'w-4 h-4 shrink-0',
 }: WeatherIconProps) {
-  if (typeof code !== 'number' || !Number.isFinite(code)) {
+  if (typeof code !== 'number' || !Number.isFinite(code) || code < 0) {
     return null;
   }
-  if (code === 0) {
-    return isNight ? (
-      <Moon strokeWidth={1.75} className={`${className} text-indigo-500`} />
-    ) : (
-      <Sun strokeWidth={1.75} className={`${className} text-amber-500`} />
-    );
+
+  const meta = getWeatherMeta(code, isNight);
+  const combinedClass = `${className} ${meta.accentClass}`;
+
+  switch (meta.kind) {
+    case 'clear':
+      return isNight ? (
+        <Moon strokeWidth={1.75} className={combinedClass} />
+      ) : (
+        <Sun strokeWidth={1.75} className={combinedClass} />
+      );
+    case 'partly-cloudy':
+      return isNight ? (
+        <CloudMoon strokeWidth={1.75} className={combinedClass} />
+      ) : (
+        <CloudSun strokeWidth={1.75} className={combinedClass} />
+      );
+    case 'cloudy':
+      return <Cloud strokeWidth={1.75} className={combinedClass} />;
+    case 'fog':
+      return <CloudFog strokeWidth={1.75} className={combinedClass} />;
+    case 'drizzle':
+      return <CloudDrizzle strokeWidth={1.75} className={combinedClass} />;
+    case 'rain':
+      return <CloudRain strokeWidth={1.75} className={combinedClass} />;
+    case 'snow':
+      return <CloudSnow strokeWidth={1.75} className={combinedClass} />;
+    case 'storm':
+      return <CloudLightning strokeWidth={1.75} className={combinedClass} />;
+    default:
+      return <Cloud strokeWidth={1.75} className={combinedClass} />;
   }
-  if (code === 1 || code === 2) {
-    return isNight ? (
-      <CloudMoon strokeWidth={1.75} className={`${className} text-indigo-400`} />
-    ) : (
-      <CloudSun strokeWidth={1.75} className={`${className} text-amber-500`} />
-    );
-  }
-  if (code === 3) {
-    return <Cloud strokeWidth={1.75} className={`${className} text-zinc-500`} />;
-  }
-  if (code === 45 || code === 48) {
-    return <CloudFog strokeWidth={1.75} className={`${className} text-zinc-400`} />;
-  }
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-    return <CloudRain strokeWidth={1.75} className={`${className} text-sky-600`} />;
-  }
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-    return <CloudSnow strokeWidth={1.75} className={`${className} text-sky-500`} />;
-  }
-  if (code >= 95 && code <= 99) {
-    return <CloudLightning strokeWidth={1.75} className={`${className} text-amber-600`} />;
-  }
-  return <Cloud strokeWidth={1.75} className={`${className} text-zinc-400`} />;
 }
