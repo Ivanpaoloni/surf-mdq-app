@@ -4,7 +4,7 @@ import type { ForecastData, TidePeak } from '../services/openMeteo';
 import type { DailySummary, SpotConfig } from '../services/surfRating';
 import { buildDayTextSummary } from '../services/surfSummary';
 import { formatWindQualityLabel, getWindDotColor } from '../utils/surfFormat';
-import { getWeatherLabel, isStormWeatherCode } from '../services/weather';
+import { getWeatherLabel } from '../services/weather';
 import WeatherIcon from './WeatherIcon';
 import DailySummaryCard from './DailySummaryCard';
 
@@ -66,21 +66,11 @@ export default function FiveDaySummary({
           {summaries.map((day) => {
             const isSelected = selectedDayKey === day.dayKey;
             const isBest = day.isBestDay;
-            const isStorm = isStormWeatherCode(day.weatherCode);
             const weatherTitle = day.weatherCode !== null ? getWeatherLabel(day.weatherCode) : '';
 
-            let cardStyle =
-              'bg-white border-slate-200 text-slate-900 hover:bg-slate-50/80';
-            if (isSelected && isBest) {
-              cardStyle =
-                'border-amber-400 bg-amber-50/85 ring-2 ring-amber-400/80 shadow-xs';
-            } else if (isSelected) {
-              cardStyle =
-                'border-slate-800 bg-slate-50 ring-2 ring-slate-800/80 shadow-xs';
-            } else if (isBest) {
-              cardStyle =
-                'border-amber-300 bg-amber-50/45 hover:bg-amber-50/75 text-slate-900';
-            }
+            const cardStyle = isSelected
+              ? 'border-slate-900 bg-slate-50/70'
+              : 'border-slate-200/80 bg-white hover:border-slate-300';
 
             return (
               <button
@@ -96,11 +86,7 @@ export default function FiveDaySummary({
                   <div className="flex items-baseline gap-1 leading-none">
                     <span
                       className={`text-xs font-semibold ${
-                        isSelected
-                          ? 'text-slate-950'
-                          : isBest
-                            ? 'text-amber-900'
-                            : 'text-slate-600'
+                        isSelected ? 'text-slate-950' : 'text-slate-600'
                       }`}
                     >
                       {day.shortLabel}
@@ -139,11 +125,7 @@ export default function FiveDaySummary({
                   {(day.weatherCode !== null || day.maxTemp !== null) && (
                     <div
                       title={weatherTitle || undefined}
-                      className={`flex items-center justify-center gap-1 leading-none pt-1 mt-0.5 border-t border-slate-100 w-full tabular-nums ${
-                        isStorm
-                          ? 'px-1.5 py-0.5 rounded-md bg-amber-100/80 border-transparent text-amber-900'
-                          : 'text-slate-700'
-                      }`}
+                      className="flex items-center justify-center gap-1 leading-none pt-1 mt-0.5 border-t border-slate-100 w-full tabular-nums text-slate-700"
                     >
                       <WeatherIcon
                         code={day.weatherCode}
@@ -151,11 +133,7 @@ export default function FiveDaySummary({
                         className="w-4.5 h-4.5 shrink-0"
                       />
                       {day.maxTemp !== null && (
-                        <span
-                          className={`text-xs font-semibold leading-none ${
-                            isStorm ? 'text-amber-900' : 'text-slate-700'
-                          }`}
-                        >
+                        <span className="text-xs font-semibold leading-none text-slate-700">
                           {day.maxTemp}°
                         </span>
                       )}
@@ -169,11 +147,7 @@ export default function FiveDaySummary({
                     <div className="flex items-baseline gap-1 leading-none">
                       <span
                         className={`text-xs font-semibold ${
-                          isSelected
-                            ? 'text-slate-950'
-                            : isBest
-                              ? 'text-amber-900'
-                              : 'text-slate-600'
+                          isSelected ? 'text-slate-950' : 'text-slate-600'
                         }`}
                       >
                         {day.shortLabel}
@@ -186,11 +160,7 @@ export default function FiveDaySummary({
                     {(day.weatherCode !== null || day.maxTemp !== null) && (
                       <div
                         title={weatherTitle || undefined}
-                        className={`inline-flex items-center gap-1 leading-none tabular-nums shrink-0 ${
-                          isStorm
-                            ? 'px-1.5 py-0.5 rounded-md bg-amber-100/80 text-amber-900'
-                            : 'text-slate-700'
-                        }`}
+                        className="inline-flex items-center gap-1 leading-none tabular-nums shrink-0 text-slate-700"
                       >
                         <WeatherIcon
                           code={day.weatherCode}
@@ -198,11 +168,7 @@ export default function FiveDaySummary({
                           className="w-4.5 h-4.5 lg:w-5 lg:h-5 shrink-0"
                         />
                         {day.maxTemp !== null && (
-                          <span
-                            className={`text-xs lg:text-sm font-semibold leading-none ${
-                              isStorm ? 'text-amber-900' : 'text-slate-700'
-                            }`}
-                          >
+                          <span className="text-xs lg:text-sm font-semibold leading-none text-slate-700">
                             {day.maxTemp}°
                           </span>
                         )}

@@ -29,8 +29,6 @@ import {
   Droplets,
   Share2,
   Star,
-  Sunrise,
-  Sunset,
 } from 'lucide-react';
 
 interface CurrentConditionsProps {
@@ -173,16 +171,13 @@ export default function CurrentConditions({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 tabular-nums">
-        {/* 1. Swell (2 cols) */}
-        <div className="col-span-2 bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
+      <div className="bg-white border border-slate-200/80 rounded-xl divide-y divide-slate-100 overflow-hidden tabular-nums">
+        <div className="p-3 flex flex-col justify-start gap-2">
           <div className="text-xs font-medium text-slate-500">Swell</div>
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 shrink-0">
-                1
-              </span>
+              <span className="text-xs font-semibold text-slate-500 shrink-0">1</span>
               <span className="text-xl font-bold text-slate-900 leading-none">
                 {currentPrimarySwell.height.toFixed(1)}
                 <span className="text-xs font-medium text-slate-500 ml-0.5">m</span>
@@ -213,9 +208,7 @@ export default function CurrentConditions({
 
             {currentSecondarySwell && (
               <div className="flex items-center gap-2 flex-wrap text-sm font-normal text-slate-700">
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-600 shrink-0">
-                  2
-                </span>
+                <span className="text-xs font-semibold text-slate-500 shrink-0">2</span>
                 <span className="font-medium text-slate-800">
                   {currentSecondarySwell.height.toFixed(1)} m
                 </span>
@@ -249,194 +242,188 @@ export default function CurrentConditions({
           </div>
         </div>
 
-        {/* 2. Viento */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
-          <div className="text-xs font-medium text-slate-500">Viento</div>
-          <div>
-            <div className="flex items-center gap-1.5 text-lg font-bold text-slate-900 leading-snug">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full shrink-0 ${getWindDotColor(currentRating.windQuality)}`}
-              />
-              <span>
-                {Math.round(currentPoint.windSpeed)}{' '}
-                <span className="text-xs font-medium text-slate-500">km/h</span>
-              </span>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-medium mt-1">
-              <ArrowDown
-                size={13}
-                strokeWidth={2}
-                className={getWindTextColor(currentRating.windQuality)}
-                style={{ transform: `rotate(${currentPoint.windDirection}deg)` }}
-              />
-              <span className="text-slate-700">
-                {degToCompass(currentPoint.windDirection)}
-              </span>
-              <span className="text-slate-300">·</span>
-              <span className={getWindTextColor(currentRating.windQuality)}>
-                {formatWindQualityLabel(currentRating.windQuality)}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Marea (clickeable -> abre gráfico interactivo) */}
-        <button
-          type="button"
-          onClick={() => onOpenTideModal(currentPoint.time.slice(0, 10))}
-          aria-label="Abrir gráfico interactivo de marea"
-          className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2 text-left cursor-pointer hover:border-slate-300 active:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-        >
-          <div className="flex items-center justify-between gap-1 w-full">
-            <span className="text-xs font-medium text-slate-500">Marea</span>
-            <ChevronRight size={14} strokeWidth={1.75} className="text-slate-400" />
-          </div>
-          <div>
-            {currentTideHeight !== null ? (
-              <div className="text-lg font-bold text-slate-900 leading-snug">
-                {currentTideHeight.toFixed(1)}{' '}
-                <span className="text-xs font-medium text-slate-500">m</span>
-                {currentTideTrend && (
-                  <span className="ml-1 text-sky-700">
-                    {currentTideTrend === 'rising' ? '↑' : '↓'}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div className="text-sm font-medium text-slate-500">—</div>
-            )}
-
-            {currentTideTrend && (
-              <div className="text-xs font-medium text-slate-700 mt-0.5">
-                {currentTideTrend === 'rising' ? 'Subiendo' : 'Bajando'}
-              </div>
-            )}
-
-            {nextTidePeak && (
-              <div className="text-xs font-normal text-slate-600 mt-0.5 truncate">
-                {nextTidePeak.type === 'high' ? 'Pleamar' : 'Bajamar'}{' '}
-                {formatHourHHMM(nextTidePeak.time)} · {nextTidePeak.height.toFixed(1)} m
-              </div>
-            )}
-          </div>
-        </button>
-
-        {/* 4. Energía (combinada S1 + S2) */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
-          <div className="text-xs font-medium text-slate-500">Energía</div>
-          <div>
-            <div className="flex items-baseline justify-between gap-1">
-              <span className="text-lg font-bold text-slate-900 leading-snug">
-                {currentEnergy.kj}{' '}
-                <span className="text-xs font-medium text-slate-500">kJ</span>
-              </span>
-              <span className="text-xs font-medium text-slate-600 capitalize">
-                {currentEnergy.label}
-              </span>
-            </div>
-
-            <div
-              aria-label={`Energía ${currentEnergy.label}`}
-              className="flex gap-1 mt-2"
-            >
-              {[1, 2, 3, 4].map((seg) => (
+        <div className="grid grid-cols-2 divide-x divide-slate-100">
+          <div className="p-3 flex flex-col justify-start gap-2">
+            <div className="text-xs font-medium text-slate-500">Viento</div>
+            <div>
+              <div className="flex items-center gap-1.5 text-lg font-bold text-slate-900 leading-snug">
                 <span
-                  key={seg}
-                  className={`h-1.5 flex-1 rounded-full ${
-                    seg <= currentEnergy.level
-                      ? getEnergySegmentColor(currentEnergy.level)
-                      : 'bg-slate-200'
-                  }`}
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full shrink-0 ${getWindDotColor(currentRating.windQuality)}`}
                 />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 5. Clima + Agua y Traje */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
-          <div className="text-xs font-medium text-slate-500">Clima</div>
-          <div className="space-y-1.5">
-            {(currentAirTemp !== null || currentWeatherLabel) && (
-              <div className="flex items-center gap-1.5 min-w-0">
-                <WeatherIcon
-                  code={currentPoint.weatherCode}
-                  isNight={currentIsNight}
-                  className="w-5 h-5 shrink-0"
-                />
-                {currentAirTemp !== null && (
-                  <span className="text-lg font-bold text-slate-900 leading-none shrink-0">
-                    {Math.round(currentAirTemp)}°
-                  </span>
-                )}
-                {currentWeatherLabel && (
-                  <span className="text-sm font-medium text-slate-700 truncate">
-                    {currentWeatherLabel}
-                  </span>
-                )}
+                <span>
+                  {Math.round(currentPoint.windSpeed)}{' '}
+                  <span className="text-xs font-medium text-slate-500">km/h</span>
+                </span>
               </div>
-            )}
-
-            {(currentWaterTemp !== null || currentWetsuit) && (
-              <div className="flex items-center gap-1 text-xs font-normal text-slate-600 flex-wrap">
-                <Droplets size={13} strokeWidth={1.75} className="text-sky-600 shrink-0" />
-                {currentWaterTemp !== null && (
-                  <span>Agua {Math.round(currentWaterTemp)}°</span>
-                )}
-                {currentWaterTemp !== null && currentWetsuit && (
-                  <span className="text-slate-300">·</span>
-                )}
-                {currentWetsuit && (
-                  <span className="text-slate-700 font-semibold">{currentWetsuit}</span>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* 6. Valoración */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
-          <div className="text-xs font-medium text-slate-500">Valoración</div>
-          <div>
-            <div className="flex items-center gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  size={15}
-                  strokeWidth={1.75}
-                  fill={i < currentRating.stars ? 'currentColor' : 'none'}
-                  className={i < currentRating.stars ? 'text-amber-500' : 'text-slate-300'}
+              <div className="flex items-center gap-1 text-xs font-medium mt-1">
+                <ArrowDown
+                  size={13}
+                  strokeWidth={2}
+                  className={getWindTextColor(currentRating.windQuality)}
+                  style={{ transform: `rotate(${currentPoint.windDirection}deg)` }}
                 />
-              ))}
+                <span className="text-slate-700">
+                  {degToCompass(currentPoint.windDirection)}
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className={getWindTextColor(currentRating.windQuality)}>
+                  {formatWindQualityLabel(currentRating.windQuality)}
+                </span>
+              </div>
             </div>
-            <div className="text-xs font-semibold text-slate-700 mt-1.5">
-              {currentStarsLabel}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenTideModal(currentPoint.time.slice(0, 10))}
+            aria-label="Abrir gráfico interactivo de marea"
+            className="p-3 flex flex-col justify-start gap-2 text-left cursor-pointer hover:bg-slate-50/70 active:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-300"
+          >
+            <div className="flex items-center justify-between gap-1 w-full">
+              <span className="text-xs font-medium text-slate-500">Marea</span>
+              <ChevronRight size={14} strokeWidth={1.75} className="text-slate-400" />
+            </div>
+            <div>
+              {currentTideHeight !== null ? (
+                <div className="text-lg font-bold text-slate-900 leading-snug">
+                  {currentTideHeight.toFixed(1)}{' '}
+                  <span className="text-xs font-medium text-slate-500">m</span>
+                  {currentTideTrend && (
+                    <span className="ml-1 text-sky-700">
+                      {currentTideTrend === 'rising' ? '↑' : '↓'}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="text-sm font-medium text-slate-500">—</div>
+              )}
+
+              {currentTideTrend && (
+                <div className="text-xs font-medium text-slate-700 mt-0.5">
+                  {currentTideTrend === 'rising' ? 'Subiendo' : 'Bajando'}
+                </div>
+              )}
+
+              {nextTidePeak && (
+                <div className="text-xs font-normal text-slate-600 mt-0.5 truncate">
+                  {nextTidePeak.type === 'high' ? 'Pleamar' : 'Bajamar'}{' '}
+                  {formatHourHHMM(nextTidePeak.time)} · {nextTidePeak.height.toFixed(1)} m
+                </div>
+              )}
+            </div>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 divide-x divide-slate-100">
+          <div className="p-3 flex flex-col justify-start gap-2">
+            <div className="text-xs font-medium text-slate-500">Energía</div>
+            <div>
+              <div className="flex items-baseline justify-between gap-1">
+                <span className="text-lg font-bold text-slate-900 leading-snug">
+                  {currentEnergy.kj}{' '}
+                  <span className="text-xs font-medium text-slate-500">kJ</span>
+                </span>
+                <span className="text-xs font-medium text-slate-600 capitalize">
+                  {currentEnergy.label}
+                </span>
+              </div>
+
+              <div
+                aria-label={`Energía ${currentEnergy.label}`}
+                className="flex gap-1 mt-2"
+              >
+                {[1, 2, 3, 4].map((seg) => (
+                  <span
+                    key={seg}
+                    className={`h-1.5 flex-1 rounded-full ${
+                      seg <= currentEnergy.level
+                        ? getEnergySegmentColor(currentEnergy.level)
+                        : 'bg-slate-200'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 flex flex-col justify-start gap-2">
+            <div className="text-xs font-medium text-slate-500">Clima</div>
+            <div className="space-y-1.5">
+              {(currentAirTemp !== null || currentWeatherLabel) && (
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <WeatherIcon
+                    code={currentPoint.weatherCode}
+                    isNight={currentIsNight}
+                    className="w-5 h-5 shrink-0"
+                  />
+                  {currentAirTemp !== null && (
+                    <span className="text-lg font-bold text-slate-900 leading-none shrink-0">
+                      {Math.round(currentAirTemp)}°
+                    </span>
+                  )}
+                  {currentWeatherLabel && (
+                    <span className="text-sm font-medium text-slate-700 truncate">
+                      {currentWeatherLabel}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {(currentWaterTemp !== null || currentWetsuit) && (
+                <div className="flex items-center gap-1 text-xs font-normal text-slate-600 flex-wrap">
+                  <Droplets size={13} strokeWidth={1.75} className="text-sky-600 shrink-0" />
+                  {currentWaterTemp !== null && (
+                    <span>Agua {Math.round(currentWaterTemp)}°</span>
+                  )}
+                  {currentWaterTemp !== null && currentWetsuit && (
+                    <span className="text-slate-300">·</span>
+                  )}
+                  {currentWetsuit && (
+                    <span className="text-slate-700 font-semibold">{currentWetsuit}</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* 7. Sol */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-start gap-2">
-          <div className="text-xs font-medium text-slate-500">Sol</div>
-          <div className="space-y-1 text-xs font-normal text-slate-700">
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 text-slate-600">
-                <Sunrise size={13} strokeWidth={1.75} className="text-amber-500" />
-                Amanecer
-              </span>
-              <span className="font-semibold text-slate-900">
-                {currentPoint.sunrise ?? '—'}
-              </span>
+        <div className="grid grid-cols-2 divide-x divide-slate-100">
+          <div className="p-3 flex flex-col justify-start gap-2">
+            <div className="text-xs font-medium text-slate-500">Valoración</div>
+            <div>
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    size={15}
+                    strokeWidth={1.75}
+                    fill={i < currentRating.stars ? 'currentColor' : 'none'}
+                    className={i < currentRating.stars ? 'text-amber-500' : 'text-slate-300'}
+                  />
+                ))}
+              </div>
+              <div className="text-xs font-semibold text-slate-700 mt-1.5">
+                {currentStarsLabel}
+              </div>
             </div>
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 text-slate-600">
-                <Sunset size={13} strokeWidth={1.75} className="text-orange-500" />
-                Atardecer
-              </span>
-              <span className="font-semibold text-slate-900">
-                {currentPoint.sunset ?? '—'}
-              </span>
+          </div>
+
+          <div className="p-3 flex flex-col justify-start gap-2">
+            <div className="text-xs font-medium text-slate-500">Sol</div>
+            <div className="space-y-1 text-xs font-normal text-slate-700">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-slate-600">Amanecer</span>
+                <span className="font-semibold text-slate-900">
+                  {currentPoint.sunrise ?? '—'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-slate-600">Atardecer</span>
+                <span className="font-semibold text-slate-900">
+                  {currentPoint.sunset ?? '—'}
+                </span>
+              </div>
             </div>
           </div>
         </div>

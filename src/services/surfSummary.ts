@@ -94,47 +94,41 @@ function getSurferBodyScale(height: number): string {
 function formatSurferWaveOpening(
   modelHeight: number,
   exposureFactor: number,
-  swellDir: string
+  swellDir: string,
+  periodSec: number
 ): string {
   const modelH = Math.round(modelHeight * 10) / 10;
   const effRaw = modelHeight * Math.sqrt(exposureFactor);
   const effH = Math.round(effRaw * 10) / 10;
+  const periodLabel = `${Math.round(periodSec)}s`;
 
-  // Swell favorable (verde): redacción directa con la altura del modelo
   if (exposureFactor >= 0.72) {
     const scale = getSurferBodyScale(modelHeight);
     if (scale === 'plato') {
-      return `Mar plato (${modelH.toFixed(1)} m) con swell entrando favorable del ${swellDir}`;
+      return `Mar plato (${modelH.toFixed(1)} m), swell ${swellDir} de ${periodLabel}`;
     }
     if (scale === 'por los tobillos') {
-      return `Mar muy chico, por los tobillos (${modelH.toFixed(1)} m) con swell entrando favorable del ${swellDir}`;
+      return `Chico, por los tobillos (${modelH.toFixed(1)} m), swell ${swellDir} de ${periodLabel}`;
     }
-    return `Olas ${scale} (${modelH.toFixed(1)} m) con swell entrando favorable del ${swellDir}`;
+    const bodyScale = `${scale.charAt(0).toUpperCase()}${scale.slice(1)}`;
+    return `${bodyScale} (${modelH.toFixed(1)} m) con swell del ${swellDir} de ${periodLabel}`;
   }
 
-  // Swell atenuado (amarillo o rojo): escala corporal sobre la altura efectiva + referencia transparente del modelo
   const angleNote =
     exposureFactor >= 0.25
-      ? `entrando del ${swellDir} en ángulo abierto`
-      : `entrando del ${swellDir}, bloqueado para el spot`;
+      ? `swell ${swellDir} de ${periodLabel}, en ángulo abierto`
+      : `swell ${swellDir} de ${periodLabel}, bloqueado para el spot`;
 
   const scale = getSurferBodyScale(effRaw);
   if (scale === 'plato') {
-    return `Mar plato (~${effH.toFixed(1)} m reales; ${modelH.toFixed(1)} m en el modelo ${angleNote})`;
+    return `Mar plato (~${effH.toFixed(1)} m efectivos; ${modelH.toFixed(1)} m en el modelo, ${angleNote})`;
   }
   if (scale === 'por los tobillos') {
-    return `Mar muy chico, por los tobillos (~${effH.toFixed(1)} m reales; ${modelH.toFixed(1)} m en el modelo ${angleNote})`;
+    return `Chico, por los tobillos (~${effH.toFixed(1)} m efectivos; ${modelH.toFixed(1)} m en el modelo, ${angleNote})`;
   }
 
-  return `Olas ${scale} (~${effH.toFixed(1)} m reales; ${modelH.toFixed(1)} m en el modelo ${angleNote})`;
-}
-
-function formatPeriodPhrase(periodSec: number): string {
-  const p = Math.round(periodSec);
-  if (p < 8) return `período corto (${p}s)`;
-  if (p <= 10) return `período medio (${p}s)`;
-  if (p <= 13) return `buen período (${p}s)`;
-  return `período largo (${p}s)`;
+  const bodyScale = `${scale.charAt(0).toUpperCase()}${scale.slice(1)}`;
+  return `${bodyScale} (~${effH.toFixed(1)} m efectivos; ${modelH.toFixed(1)} m en el modelo, ${angleNote})`;
 }
 
 function formatWindIntensity(speedKmh: number): string {
@@ -227,7 +221,7 @@ function buildPeriodText(periodHours: ForecastData[], spot: SpotConfig): string 
 
   const swellDir = degToCompass(repSwell.direction);
   const exposureFactor = getSwellExposureFactor(repSwell.direction, avgPeriod, spot);
-  const waveOpening = formatSurferWaveOpening(avgHeight, exposureFactor, swellDir);
+  const waveOpening = formatSurferWaveOpening(avgHeight, exposureFactor, swellDir, avgPeriod);
 
   const firstSwell = swells[0];
   const lastSwell = swells[swells.length - 1];
@@ -240,23 +234,21 @@ function buildPeriodText(periodHours: ForecastData[], spot: SpotConfig): string 
   const sentences: string[] = [];
 
   if (!hasHeightShift && !hasPeriodShift) {
-    sentences.push(
-      `${waveOpening} y ${formatPeriodPhrase(avgPeriod)}, con condiciones parejas durante la franja.`
-    );
+    sentences.push(`${waveOpening}.`);
   } else {
-    sentences.push(`${waveOpening} y ${formatPeriodPhrase(avgPeriod)}.`);
+    sentences.push(`${waveOpening}.`);
 
     if (hasHeightShift) {
-      const trendWord = heightDiff > 0 ? 'va en aumento' : 'afloja';
+      const trendWord = heightDiff > 0 ? 'sube' : 'afloja';
       const periodClause = hasPeriodShift
-        ? `, con período ${periodDiff > 0 ? 'en alza' : 'en baja'} hacia ${Math.round(lastSwell.period)}s`
+        ? `, período ${Math.round(lastSwell.period)}s`
         : '';
       sentences.push(
-        `El mar ${trendWord} hacia las ${endTimeLabel} (${lastSwell.height.toFixed(1)} m${periodClause}).`
+        `El mar ${trendWord} hacia las ${endTimeLabel}: ${lastSwell.height.toFixed(1)} m${periodClause}.`
       );
     } else if (hasPeriodShift) {
       sentences.push(
-        `El período ${periodDiff > 0 ? 'mejora' : 'se acorta'} hacia las ${endTimeLabel} (hasta ${Math.round(lastSwell.period)}s), manteniendo un tamaño parejo.`
+        `El período ${periodDiff > 0 ? 'sube' : 'baja'} a ${Math.round(lastSwell.period)}s hacia las ${endTimeLabel}.`
       );
     }
   }
@@ -302,42 +294,43 @@ function buildPeriodText(periodHours: ForecastData[], spot: SpotConfig): string 
     const rotQuality = formatWindQualityLabel(rotatedEntry.rating.windQuality);
     const rotSpeed = Math.round(rotatedEntry.speed);
     const startDesc = isInitialCalm
-      ? `viento calmo (${firstSpeedRounded} km/h)`
+      ? `calmo (${firstSpeedRounded} km/h)`
       : firstQuality === 'offshore'
         ? `terral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)`
-        : `viento ${firstIntensity} ${firstQualityLabel} del ${firstDir} (${firstSpeedRounded} km/h)`;
+        : `viento ${firstQualityLabel} ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)`;
 
     if (rotatedEntry.rating.windQuality === 'calm') {
-      windSentence = `Arranca a las ${firstTimeLabel} con ${startDesc}, aflojando a calmo cerca de las ${rotTime} (${rotSpeed} km/h).`;
+      windSentence = `Desde las ${firstTimeLabel}, ${startDesc}; calma a las ${rotTime} (${rotSpeed} km/h).`;
     } else {
-      windSentence = `Arranca a las ${firstTimeLabel} con ${startDesc}, rotando a ${rotQuality} cerca de las ${rotTime} (${rotSpeed} km/h).`;
+      const rotDir = degToCompass(rotatedEntry.dir);
+      windSentence = `Desde las ${firstTimeLabel}, ${startDesc}; rota a ${rotQuality} del ${rotDir} (${rotSpeed} km/h) a las ${rotTime}.`;
     }
   } else if (isInitialCalm) {
     if (hasSpeedShift) {
-      windSentence = `Viento calmo al inicio (${firstSpeedRounded} km/h), subiendo hacia las ${endTimeLabel} hasta ${Math.round(lastW.speed)} km/h.`;
+      windSentence = `Calmo al inicio (${firstSpeedRounded} km/h); sube a ${Math.round(lastW.speed)} km/h hacia las ${endTimeLabel}.`;
     } else {
-      windSentence = `Viento calmo (${firstSpeedRounded} km/h), mar planchado y limpio.`;
+      windSentence = `Calmo (${firstSpeedRounded} km/h), mar planchado.`;
     }
   } else if (hasSpeedShift) {
-    const shiftVerb = speedDiff > 0 ? 'subiendo' : 'aflojando';
+    const shiftVerb = speedDiff > 0 ? 'sube' : 'afloja';
     const prefix =
       firstQuality === 'offshore'
         ? `Terral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)`
-        : `Viento ${firstIntensity} ${firstQualityLabel} del ${firstDir} (${firstSpeedRounded} km/h)`;
+        : `Viento ${firstQualityLabel} ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)`;
     const gustNote = hasStrongGusts ? ', racheado' : '';
-    windSentence = `${prefix}${gustNote}, ${shiftVerb} hacia las ${endTimeLabel} hasta ${Math.round(lastW.speed)} km/h.`;
+    windSentence = `${prefix}${gustNote}; ${shiftVerb} hacia las ${endTimeLabel} hasta ${Math.round(lastW.speed)} km/h.`;
   } else if (firstQuality === 'offshore') {
     if (firstW.speed >= 20 || hasStrongGusts) {
-      windSentence = `Terral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)${hasStrongGusts ? ', racheado' : ''}, sostenido durante la franja.`;
+      windSentence = `Terral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)${hasStrongGusts ? ', racheado' : ''}.`;
     } else {
-      windSentence = `Terral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h), condiciones ordenadas.`;
+      windSentence = `Terral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h), buenas condiciones.`;
     }
   } else if (firstQuality === 'onshore') {
     const seaState = firstW.speed >= 20 || hasStrongGusts ? 'mar desordenado' : 'mar movido';
-    windSentence = `Viento ${firstIntensity} maral del ${firstDir} (${firstSpeedRounded} km/h), ${seaState}.`;
+    windSentence = `Viento maral ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h), ${seaState}.`;
   } else {
     const gustNote = hasStrongGusts ? ', racheado' : '';
-    windSentence = `Viento ${firstIntensity} cruzado del ${firstDir} (${firstSpeedRounded} km/h)${gustNote}, estable durante la franja.`;
+    windSentence = `Viento cruzado ${firstIntensity} del ${firstDir} (${firstSpeedRounded} km/h)${gustNote}.`;
   }
 
   sentences.push(windSentence);

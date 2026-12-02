@@ -252,12 +252,12 @@ export default function HourlyForecastList({
 
                         {/* Columna central: Swell 1 directo + período y dirección coloreada */}
                         <div className="flex flex-col items-center justify-center w-[36%]">
-                          <span className="text-xl font-bold leading-tight whitespace-nowrap tabular-nums text-slate-900">
+                          <span className="text-base font-semibold leading-tight whitespace-nowrap tabular-nums text-slate-900">
                             {swell1.height.toFixed(1)}
                             <span className="text-sm font-medium text-slate-500 ml-0.5">m</span>
                           </span>
 
-                          <div className="flex items-center gap-1 text-[13px] font-medium text-slate-600 mt-1 tabular-nums">
+                          <div className="flex items-center gap-1 text-xs text-slate-500 mt-1 tabular-nums">
                             <span>{Math.round(swell1.period)}s</span>
                             <span className="text-slate-300">·</span>
                             <ArrowDown
@@ -283,18 +283,18 @@ export default function HourlyForecastList({
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1 text-[13px] font-medium mt-1">
+                          <div className="flex items-center gap-1 text-xs text-slate-500 mt-1">
                             <ArrowDown
                               size={13}
                               strokeWidth={1.75}
-                              className={getWindTextColor(rating.windQuality)}
+                              className="text-slate-500"
                               style={{ transform: `rotate(${f.windDirection}deg)` }}
                             />
-                            <span className="text-slate-700">
+                            <span>
                               {degToCompass(f.windDirection)}
                             </span>
                             <span className="text-slate-300">·</span>
-                            <span className={getWindTextColor(rating.windQuality)}>
+                            <span>
                               {formatWindQualityLabel(rating.windQuality)}
                             </span>
                           </div>
@@ -306,7 +306,7 @@ export default function HourlyForecastList({
                         {/* 1. Hora + estrellas */}
                         <div className="flex flex-col gap-1 min-w-0">
                           <div className="flex items-baseline gap-1.5">
-                            <span className="text-sm font-semibold text-slate-900 leading-none">
+                            <span className="text-sm font-semibold text-slate-900 leading-none tabular-nums">
                               {timeStr}
                             </span>
                             {isCurrent && (
@@ -330,11 +330,11 @@ export default function HourlyForecastList({
 
                         {/* 2. Swell 1 */}
                         <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="text-sm font-bold text-slate-900 leading-tight whitespace-nowrap">
+                          <span className="text-sm font-semibold text-slate-900 leading-tight whitespace-nowrap tabular-nums">
                             {swell1.height.toFixed(1)}{' '}
                             <span className="text-xs font-medium text-slate-500">m</span>
                           </span>
-                          <div className="flex items-center gap-1 text-xs font-medium text-slate-600 leading-tight">
+                          <div className="flex items-center gap-1 text-xs text-slate-500 leading-tight">
                             <span>{Math.round(swell1.period)}s</span>
                             <span className="text-slate-300">·</span>
                             <ArrowDown
@@ -351,11 +351,11 @@ export default function HourlyForecastList({
                         <div className="flex flex-col gap-0.5 min-w-0">
                           {swell2 && swell2Quality ? (
                             <>
-                              <span className="text-sm font-semibold text-slate-800 leading-tight whitespace-nowrap">
+                              <span className="text-xs text-slate-500 leading-tight whitespace-nowrap tabular-nums">
                                 {swell2.height.toFixed(1)}{' '}
                                 <span className="text-xs font-medium text-slate-500">m</span>
                               </span>
-                              <div className="flex items-center gap-1 text-xs font-medium text-slate-600 leading-tight">
+                              <div className="flex items-center gap-1 text-xs text-slate-500 leading-tight">
                                 <span>{Math.round(swell2.period)}s</span>
                                 <span className="text-slate-300">·</span>
                                 <ArrowDown
@@ -375,7 +375,7 @@ export default function HourlyForecastList({
                         {/* 4. Viento + ráfagas */}
                         <div className="flex flex-col gap-0.5 min-w-0">
                           <div className="flex items-baseline gap-1.5 flex-wrap leading-tight">
-                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 whitespace-nowrap tabular-nums">
                               <span
                                 aria-hidden="true"
                                 className={`h-2 w-2 rounded-full shrink-0 ${getWindDotColor(rating.windQuality)}`}
@@ -386,23 +386,23 @@ export default function HourlyForecastList({
                               </span>
                             </span>
                             {hasGusts && (
-                              <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                              <span className="text-xs text-slate-500 whitespace-nowrap">
                                 Ráf. {Math.round(f.windGusts!)}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 text-xs font-medium leading-tight">
+                          <div className="flex items-center gap-1 text-xs text-slate-500 leading-tight">
                             <ArrowDown
                               size={12}
                               strokeWidth={1.75}
-                              className={`shrink-0 ${getWindTextColor(rating.windQuality)}`}
+                              className="shrink-0 text-slate-500"
                               style={{ transform: `rotate(${f.windDirection}deg)` }}
                             />
-                            <span className="text-slate-700">
+                            <span>
                               {degToCompass(f.windDirection)}
                             </span>
                             <span className="text-slate-300">·</span>
-                            <span className={getWindTextColor(rating.windQuality)}>
+                            <span>
                               {formatWindQualityLabel(rating.windQuality)}
                             </span>
                           </div>
@@ -411,7 +411,7 @@ export default function HourlyForecastList({
                         {/* 5. Marea */}
                         <div className="text-right min-w-0">
                           {hasTide ? (
-                            <span className="text-sm font-semibold text-slate-900 whitespace-nowrap">
+                            <span className="text-sm font-semibold text-slate-900 whitespace-nowrap tabular-nums">
                               {hasTideHeight ? (
                                 <>
                                   {f.tideHeight!.toFixed(1)}{' '}
@@ -436,11 +436,11 @@ export default function HourlyForecastList({
 
                         {/* 6. Energía */}
                         <div className="flex flex-col items-end gap-0.5 min-w-0">
-                          <span className="text-sm font-semibold text-slate-900 leading-tight whitespace-nowrap">
+                          <span className="text-sm font-semibold text-slate-900 leading-tight whitespace-nowrap tabular-nums">
                             {rowEnergy.kj}{' '}
                             <span className="text-xs font-medium text-slate-500">kJ</span>
                           </span>
-                          <span className="text-xs font-medium text-slate-600 capitalize leading-tight">
+                          <span className="text-xs text-slate-500 capitalize leading-tight">
                             {rowEnergy.label}
                           </span>
                         </div>
@@ -458,7 +458,7 @@ export default function HourlyForecastList({
                                 className="w-5 h-5 shrink-0"
                               />
                               {hasAirTemp && (
-                                <span className="text-sm font-medium text-slate-800">
+                                <span className="text-sm font-semibold text-slate-900 tabular-nums">
                                   {Math.round(f.airTemp!)}°
                                 </span>
                               )}

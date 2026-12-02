@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { DayPeriodId, DayTextSummary } from '../services/surfSummary';
-import { isStormWeatherCode } from '../services/weather';
 import WeatherIcon from './WeatherIcon';
-import { ArrowDown, Star, Waves } from 'lucide-react';
+import { ArrowDown, Star } from 'lucide-react';
 
 interface DailySummaryCardProps {
   spotId: string;
@@ -31,7 +30,6 @@ export default function DailySummaryCard({
       : summary.defaultPeriod;
 
   const activePeriod = summary.periods[activePeriodId];
-  const isStorm = isStormWeatherCode(activePeriod.weatherCode);
 
   return (
     <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3">
@@ -52,7 +50,7 @@ export default function DailySummaryCard({
       <div
         role="tablist"
         aria-label="Franjas del día"
-        className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80"
+        className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl"
       >
         {PERIOD_ORDER.map((id) => {
           const period = summary.periods[id];
@@ -98,19 +96,13 @@ export default function DailySummaryCard({
       {/* Cuerpo del resumen */}
       <p className="text-sm md:text-[15px] leading-relaxed text-slate-800">{activePeriod.text}</p>
 
-      {/* Chips de metadatos: clima de la franja + referencia de marea */}
+      {/* Metadatos de clima y marea */}
       {(activePeriod.weatherCode !== null ||
         activePeriod.tempLabel !== null ||
         activePeriod.tideNote !== null) && (
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 tabular-nums">
           {(activePeriod.weatherCode !== null || activePeriod.tempLabel !== null) && (
-            <div
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs ${
-                isStorm
-                  ? 'bg-amber-50/90 border-amber-200/90 text-amber-900'
-                  : 'bg-slate-50 border-slate-200/80 text-slate-700'
-              }`}
-            >
+            <div className="inline-flex items-center gap-1.5">
               <WeatherIcon
                 code={activePeriod.weatherCode}
                 isNight={false}
@@ -120,21 +112,21 @@ export default function DailySummaryCard({
                 <span className="font-semibold text-slate-900">{activePeriod.tempLabel}</span>
               )}
               {activePeriod.tempLabel && activePeriod.weatherLabel && (
-                <span className="text-slate-300">·</span>
+                <span aria-hidden="true" className="text-slate-400">·</span>
               )}
               {activePeriod.weatherLabel && (
-                <span className={isStorm ? 'font-semibold text-amber-900' : 'font-medium text-slate-700'}>
-                  {activePeriod.weatherLabel}
-                </span>
+                <span>{activePeriod.weatherLabel}</span>
               )}
             </div>
           )}
 
           {activePeriod.tideNote && (
-            <div className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 text-xs font-medium text-slate-700">
-              <Waves size={14} strokeWidth={1.75} className="text-sky-600 shrink-0" />
+            <>
+              {(activePeriod.weatherCode !== null || activePeriod.tempLabel !== null) && (
+                <span aria-hidden="true" className="text-slate-400">·</span>
+              )}
               <span>{activePeriod.tideNote}</span>
-            </div>
+            </>
           )}
         </div>
       )}
