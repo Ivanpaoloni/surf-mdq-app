@@ -27,6 +27,7 @@ import {
   Check,
   ChevronRight,
   Droplets,
+  RefreshCw,
   Share2,
   Star,
 } from 'lucide-react';
@@ -37,6 +38,8 @@ interface CurrentConditionsProps {
   currentTideState: CurrentTideState | null;
   nextTidePeak: TidePeak | null;
   updatedLabel: string | null;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
   onOpenTideModal: (dateKey: string) => void;
 }
 
@@ -46,6 +49,8 @@ export default function CurrentConditions({
   currentTideState,
   nextTidePeak,
   updatedLabel,
+  isRefreshing = false,
+  onRefresh,
   onOpenTideModal,
 }: CurrentConditionsProps) {
   const [copied, setCopied] = useState(false);
@@ -430,7 +435,25 @@ export default function CurrentConditions({
       </div>
 
       {updatedLabel && (
-        <p className="px-1 text-xs font-normal text-slate-600 tabular-nums">{updatedLabel}</p>
+        <div className="px-1 flex items-center gap-1.5">
+          <p className="text-xs font-normal text-slate-600 tabular-nums">{updatedLabel}</p>
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              aria-label="Actualizar pronóstico"
+              title="Actualizar pronóstico"
+              className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+            >
+              <RefreshCw
+                size={13}
+                strokeWidth={1.75}
+                className={isRefreshing ? 'animate-spin text-sky-700' : ''}
+              />
+            </button>
+          )}
+        </div>
       )}
     </section>
   );

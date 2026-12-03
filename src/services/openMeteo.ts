@@ -39,8 +39,13 @@ export interface ForecastFetchResult {
   data: ForecastData[];
   fetchedAt: number;
   isStaleFallback: boolean;
+  isStale: boolean;
   staleReason: StaleFallbackReason | null;
   cachedAt: number | null;
+}
+
+export interface FetchForecastOptions {
+  forceRefresh?: boolean;
 }
 
 export type SwellComponent = SecondarySwellInput;
@@ -99,19 +104,25 @@ interface OpenMeteoWeatherResponse {
 }
 
 const MDP_TIDE_DATUM_OFFSET = 0.8;
-const CACHE_PREFIX = 'surfmdq:cache:';
-const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-const STALE_CACHE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
+const CACHE_PREFIX = 'surfmdq_forecast_v1_';
+const CACHE_FRESH_TTL_MS = 60 * 60 * 1000; // 1 hora
+const STALE_CACHE_MAX_AGE_MS = 48 * 60 * 60 * 1000; // 48 horas
 const FETCH_TIMEOUT_MS = 10_000;
 const RETRY_DELAY_MS = 1500;
 
+export function getForecastCacheKey(spot: Pick<SpotConfig, 'lat' | 'lon'>): string {
+  const latKey = spot.lat.toFixed(2);
+  const lonKey = spot.lon.toFixed(2);
+  return `${CACHE_PREFIX}${latKey}_${lonKey}`;
+}
+
 export function readForecastCache(
-  spotId: string,
+  spot: Pick<SpotConfig, 'lat' | 'lon'>,
   nowMs: number = Date.now(),
-  maxAgeMs: number = CACHE_MAX_AGE_MS
+  maxAgeMs: number = STALE_CACHE_MAX_AGE_MS
 ): CachedForecast | null {
   try {
-    const raw = window.localStorage.getItem(`${CACHE_PREFIX}${spotId}`);
+    const raw = window.localStorage.getItem(getForecastCacheKey(spot));
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (
@@ -158,14 +169,14 @@ export function readForecastCache(
 }
 
 export function writeForecastCache(
-  spotId: string,
+  spot: Pick<SpotConfig, 'lat' | 'lon'>,
   data: ForecastData[],
   fetchedAt: number
 ): void {
   if (data.length === 0) return;
   try {
     const payload: CachedForecast = { fetchedAt, data };
-    window.localStorage.setItem(`${CACHE_PREFIX}${spotId}`, JSON.stringify(payload));
+    window.localStorage.setItem(getForecastCacheKey(spot), JSON.stringify(payload));
   } catch {
     // Ignorar errores por cuota llena o modo privado
   }
@@ -716,17 +727,38 @@ async function fetchForecastOnce(spot: SpotConfig): Promise<ForecastData[]> {
   return conditions;
 }
 
-export async function fetchForecast(spot: SpotConfig): Promise<ForecastFetchResult> {
+export async function fetchForecast(
+  spot: SpotConfig,
+  options?: FetchForecastOptions
+): Promise<ForecastFetchResult> {
+  const nowMs = Date.now();
+
+  // Si no es recarga forzada y hay caché fresco (< 1 hora) para esta celda de grilla, devolver sin llamadas HTTP
+  if (!options?.forceRefresh) {
+    const freshCached = readForecastCache(spot, nowMs, CACHE_FRESH_TTL_MS);
+    if (freshCached && nowMs - freshCached.fetchedAt < CACHE_FRESH_TTL_MS) {
+      return {
+        data: freshCached.data,
+        fetchedAt: freshCached.fetchedAt,
+        isStaleFallback: false,
+        isStale: false,
+        staleReason: null,
+        cachedAt: null,
+      };
+    }
+  }
+
   let lastError: ForecastFetchError;
 
   try {
     const data = await fetchForecastOnce(spot);
     const fetchedAt = Date.now();
-    writeForecastCache(spot.id, data, fetchedAt);
+    writeForecastCache(spot, data, fetchedAt);
     return {
       data,
       fetchedAt,
       isStaleFallback: false,
+      isStale: false,
       staleReason: null,
       cachedAt: null,
     };
@@ -744,11 +776,12 @@ export async function fetchForecast(spot: SpotConfig): Promise<ForecastFetchResu
       try {
         const data = await fetchForecastOnce(spot);
         const fetchedAt = Date.now();
-        writeForecastCache(spot.id, data, fetchedAt);
+        writeForecastCache(spot, data, fetchedAt);
         return {
           data,
           fetchedAt,
           isStaleFallback: false,
+          isStale: false,
           staleReason: null,
           cachedAt: null,
         };
@@ -759,7 +792,7 @@ export async function fetchForecast(spot: SpotConfig): Promise<ForecastFetchResu
   }
 
   // Fallback stale-if-error: devolver caché guardado de hasta 48 hs sin sobreescribir el caché bueno
-  const staleCached = readForecastCache(spot.id, Date.now(), STALE_CACHE_MAX_AGE_MS);
+  const staleCached = readForecastCache(spot, Date.now(), STALE_CACHE_MAX_AGE_MS);
   if (staleCached) {
     const staleReason: StaleFallbackReason =
       lastError.code === 'overloaded'
@@ -771,6 +804,7 @@ export async function fetchForecast(spot: SpotConfig): Promise<ForecastFetchResu
       data: staleCached.data,
       fetchedAt: staleCached.fetchedAt,
       isStaleFallback: true,
+      isStale: true,
       staleReason,
       cachedAt: staleCached.fetchedAt,
     };

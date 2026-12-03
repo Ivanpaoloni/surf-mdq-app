@@ -170,6 +170,21 @@
     "whatsapp": ""
   },
   {
+    "id": "las-golondrinas",
+    "name": "Las Golondrinas",
+    "category": "hostel",
+    "city": "Mar del Plata",
+    "zone": "Punta Mogotes / Sur",
+    "lat": -38.08819134127327,
+    "lon": -57.54710095656018,
+    "description": "Hostel surf en zona sur, a cuadras de Waikiki, Mariano y Honu Beach.",
+    "tags": ["Hostel", "Alojamiento", "Surf"],
+    "address": "Racedo 3639, Mar del Plata",
+    "website": "https://lasgolondrinashotel.com/",
+    "instagram": "https://www.instagram.com/lasgolondrinashotel",
+    "whatsapp": "+5492233480891"
+  },
+  {
     "id": "chapa-surfboards-surf-haus",
     "name": "Chapa Surfboards & Surf Haus",
     "category": "hostel",

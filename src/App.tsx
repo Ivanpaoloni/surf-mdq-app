@@ -107,7 +107,10 @@ export default function App() {
   const [isTideModalOpen, setIsTideModalOpen] = useState(false);
   const [tideModalDate, setTideModalDate] = useState<string | undefined>(undefined);
   const [isTopSpotsOpen, setIsTopSpotsOpen] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
+  const [fetchTrigger, setFetchTrigger] = useState<{ attempt: number; force: boolean }>({
+    attempt: 0,
+    force: false,
+  });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const [forecastState, setForecastState] = useState<{
@@ -153,13 +156,16 @@ export default function App() {
     return groups;
   }, [spots]);
 
-  // Leer caché local del spot actual (válida hasta 24h)
+  // Leer caché local de la celda de grilla del spot actual (hasta 48h para render inmediato)
   const cachedEntry = useMemo(
-    () => readForecastCache(selectedSpot.id, nowMs),
-    [selectedSpot.id, nowMs]
+    () => readForecastCache(selectedSpot, nowMs),
+    [selectedSpot, nowMs]
   );
 
-  const hasNetworkResult = forecastState !== null && forecastState.spotId === selectedSpot.id && forecastState.attempt === retryCount;
+  const hasNetworkResult =
+    forecastState !== null &&
+    forecastState.spotId === selectedSpot.id &&
+    forecastState.attempt === fetchTrigger.attempt;
 
   const isNetworkReady = hasNetworkResult && forecastState.status === 'ready';
   const isNetworkError = hasNetworkResult && forecastState.status === 'error';
@@ -202,6 +208,7 @@ export default function App() {
     setSelectedSpot(spot);
     setExpandedTime(null);
     setNowMs(Date.now());
+    setFetchTrigger((prev) => (prev.force ? { attempt: prev.attempt, force: false } : prev));
   };
 
   const handleScrollToDay = (dayKey: string) => {
@@ -210,8 +217,9 @@ export default function App() {
   };
 
   const handleRetryForecast = () => {
+    if (loading || isRefreshing) return;
     setNowMs(Date.now());
-    setRetryCount((c) => c + 1);
+    setFetchTrigger((prev) => ({ attempt: prev.attempt + 1, force: true }));
   };
 
   // Persistir spot seleccionado en localStorage y sincronizar ?spot=<id> sin ensuciar el historial
@@ -242,13 +250,13 @@ export default function App() {
     }
   }, [stepHours]);
 
-  // Cargar pronóstico (stale-while-revalidate + stale-if-error hasta 48h) con protección contra race conditions
+  // Cargar pronóstico (TTL 1h en grilla + stale-while-revalidate + stale-if-error hasta 48h)
   useEffect(() => {
     let cancelled = false;
     const spotId = selectedSpot.id;
-    const attempt = retryCount;
+    const { attempt, force } = fetchTrigger;
 
-    fetchForecast(selectedSpot)
+    fetchForecast(selectedSpot, { forceRefresh: force })
       .then((result) => {
         if (cancelled) return;
         const freshNow = Date.now();
@@ -285,7 +293,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [selectedSpot, retryCount]);
+  }, [selectedSpot, fetchTrigger]);
 
   // Cargar estado actual de todos los spots bajo demanda (Mapa o "Mejores ahora")
   useEffect(() => {
@@ -662,6 +670,8 @@ export default function App() {
                         currentTideState={currentTideState}
                         nextTidePeak={nextTidePeak}
                         updatedLabel={staleReason ? null : updatedLabel}
+                        isRefreshing={isRefreshing}
+                        onRefresh={handleRetryForecast}
                         onOpenTideModal={openTideModal}
                       />
                     )}
