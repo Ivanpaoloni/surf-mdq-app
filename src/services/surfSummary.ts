@@ -81,7 +81,7 @@ function getSwell1(item: ForecastData): { height: number; period: number; direct
 }
 
 function getSurferBodyScale(height: number): string {
-  if (height < 0.25) return 'plato';
+  if (height < 0.25) return 'planchado';
   if (height < 0.4) return 'por los tobillos';
   if (height <= 0.65) return 'a la rodilla';
   if (height <= 1.0) return 'a la cintura';
@@ -104,8 +104,8 @@ function formatSurferWaveOpening(
 
   if (exposureFactor >= 0.72) {
     const scale = getSurferBodyScale(modelHeight);
-    if (scale === 'plato') {
-      return `Mar plato (${modelH.toFixed(1)} m), swell ${swellDir} de ${periodLabel}`;
+    if (scale === 'planchado') {
+      return `Mar planchado (${modelH.toFixed(1)} m), swell ${swellDir} de ${periodLabel}`;
     }
     if (scale === 'por los tobillos') {
       return `Chico, por los tobillos (${modelH.toFixed(1)} m), swell ${swellDir} de ${periodLabel}`;
@@ -120,8 +120,8 @@ function formatSurferWaveOpening(
       : `swell ${swellDir} de ${periodLabel}, bloqueado para el spot`;
 
   const scale = getSurferBodyScale(effRaw);
-  if (scale === 'plato') {
-    return `Mar plato (~${effH.toFixed(1)} m efectivos; ${modelH.toFixed(1)} m en el modelo, ${angleNote})`;
+  if (scale === 'planchado') {
+    return `Mar planchado (~${effH.toFixed(1)} m efectivos; ${modelH.toFixed(1)} m en el modelo, ${angleNote})`;
   }
   if (scale === 'por los tobillos') {
     return `Chico, por los tobillos (~${effH.toFixed(1)} m efectivos; ${modelH.toFixed(1)} m en el modelo, ${angleNote})`;

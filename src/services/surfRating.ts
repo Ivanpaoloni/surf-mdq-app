@@ -415,7 +415,7 @@ export function calculateSurfRating(
     finalStars = Math.min(finalStars, 1);
   }
 
-  // Techos realistas de estrellas para olas muy chicas (un buen viento no puede inflar días casi plato)
+  // Techos realistas de estrellas para olas muy chicas (un buen viento no puede inflar días con el mar casi planchado)
   if (effectiveHeight < 0.35 || roundedEnergyKj < 25) {
     finalStars = Math.min(finalStars, 1);
   } else if (effectiveHeight < 0.55 && roundedEnergyKj < 85) {

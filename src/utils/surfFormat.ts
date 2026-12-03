@@ -91,9 +91,9 @@ export function getStarsLabel(
       const isTooSmall =
         (typeof h === 'number' && Number.isFinite(h) && h < 0.35) ||
         (typeof e === 'number' && Number.isFinite(e) && e < 25);
-      return isTooSmall ? 'Plato' : 'Malo';
+      return isTooSmall ? 'Planchado' : 'Malo';
     }
-    return 'Plato';
+    return 'Planchado';
   }
   if (stars === 1) return 'Flojo';
   if (stars === 2) return 'Surfeable';
