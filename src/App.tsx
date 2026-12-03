@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import spotsData from './data/spots.json';
 import placesData from './data/places.json';
 import {
@@ -885,6 +886,7 @@ export default function App() {
           </button>
         </div>
       </nav>
+      <Analytics />
     </div>
   );
 }
