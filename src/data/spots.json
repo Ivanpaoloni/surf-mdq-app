@@ -11,6 +11,17 @@
     "camUrl": "https://estadodelmar.com.ar/camaras/sun-rider/"
   },
   {
+    "id": "morgan",
+    "name": "Morgan",
+    "zone": "Mar del Plata Norte",
+    "lat": -37.9638,
+    "lon": -57.5418,
+    "idealSwellDeg": 105,
+    "offshoreWindDeg": 283,
+    "exposure": 0.80,
+    "camUrl": ""
+  },
+  {
     "id": "la-40",
     "name": "Playa La 40",
     "zone": "Mar del Plata Norte",
@@ -20,6 +31,17 @@
     "offshoreWindDeg": 290,
     "exposure": 0.80,
     "camUrl": "https://estadodelmar.com.ar/camaras/la-40/"
+  },
+  {
+    "id": "daprotis",
+    "name": "Daprotis",
+    "zone": "Mar del Plata Norte",
+    "lat": -37.9692,
+    "lon": -57.5422,
+    "idealSwellDeg": 110,
+    "offshoreWindDeg": 285,
+    "exposure": 0.80,
+    "camUrl": ""
   },
   {
     "id": "cardiel",
@@ -44,6 +66,28 @@
     "camUrl": ""
   },
   {
+    "id": "alfonsina",
+    "name": "Alfonsina",
+    "zone": "La Perla",
+    "lat": -37.9912,
+    "lon": -57.5442,
+    "idealSwellDeg": 85,
+    "offshoreWindDeg": 260,
+    "exposure": 0.70,
+    "camUrl": ""
+  },
+  {
+    "id": "la-pepita",
+    "name": "La Pepita",
+    "zone": "Mar del Plata Centro",
+    "lat": -38.0018,
+    "lon": -57.5415,
+    "idealSwellDeg": 80,
+    "offshoreWindDeg": 270,
+    "exposure": 0.65,
+    "camUrl": ""
+  },
+  {
     "id": "varese",
     "name": "Varese",
     "zone": "Mar del Plata Centro",
@@ -53,6 +97,17 @@
     "offshoreWindDeg": 270,
     "exposure": 0.50,
     "camUrl": "https://estadodelmar.com.ar/camaras/varese/"
+  },
+  {
+    "id": "cabo-corrientes",
+    "name": "Cabo Corrientes",
+    "zone": "Mar del Plata Centro",
+    "lat": -38.0175,
+    "lon": -57.5268,
+    "idealSwellDeg": 80,
+    "offshoreWindDeg": 263,
+    "exposure": 0.65,
+    "camUrl": ""
   },
   {
     "id": "biologia",
@@ -99,15 +154,59 @@
     "camUrl": "https://estadodelmar.com.ar/camaras/waikiki/"
   },
   {
+    "id": "guillermo",
+    "name": "Guillermo",
+    "zone": "Punta Mogotes Sur",
+    "lat": -38.0815,
+    "lon": -57.5425,
+    "idealSwellDeg": 118,
+    "offshoreWindDeg": 295,
+    "exposure": 0.90,
+    "camUrl": ""
+  },
+  {
+    "id": "la-maquinita",
+    "name": "La Maquinita",
+    "zone": "Mar del Plata Sur",
+    "lat": -38.0842,
+    "lon": -57.5435,
+    "idealSwellDeg": 122,
+    "offshoreWindDeg": 305,
+    "exposure": 0.90,
+    "camUrl": ""
+  },
+  {
     "id": "honu-beach",
     "name": "Honu Beach (El Faro)",
     "zone": "Mar del Plata Sur",
-    "lat": -38.08938,
-    "lon": -57.54168,
-    "idealSwellDeg": 135,
-    "offshoreWindDeg": 315,
+    "lat": -38.0858,
+    "lon": -57.5432,
+    "idealSwellDeg": 125,
+    "offshoreWindDeg": 310,
     "exposure": 0.95,
     "camUrl": "https://estadodelmar.com.ar/camaras/honu-beach/"
+  },
+  {
+    "id": "playa-pura-vida",
+    "name": "Playa Pura Vida",
+    "zone": "Mar del Plata Sur",
+    "lat": -38.1045,
+    "lon": -57.5568,
+    "idealSwellDeg": 138,
+    "offshoreWindDeg": 320,
+    "exposure": 0.95,
+    "camUrl": ""
+  },
+  {
+    "id": "acantilados",
+    "name": "Acantilados",
+    "zone": "Mar del Plata Sur",
+    "lat": -38.1072,
+    "lon": -57.5592,
+    "idealSwellDeg": 138,
+    "offshoreWindDeg": 320,
+    "exposure": 0.95,
+    "camUrl": ""
   },
   {
     "id": "playa-serena",
