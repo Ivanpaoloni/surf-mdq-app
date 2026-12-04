@@ -121,11 +121,44 @@
     "camUrl": "https://estadodelmar.com.ar/camaras/yacht/"
   },
   {
+    "id": "balneario-0",
+    "name": "Balneario 0",
+    "zone": "Punta Mogotes",
+    "lat": -38.0492,
+    "lon": -57.5376,
+    "idealSwellDeg": 90,
+    "offshoreWindDeg": 270,
+    "exposure": 0.50,
+    "camUrl": ""
+  },
+  {
+    "id": "balneario-1",
+    "name": "Balneario 1",
+    "zone": "Punta Mogotes",
+    "lat": -38.0510,
+    "lon": -57.5380,
+    "idealSwellDeg": 92,
+    "offshoreWindDeg": 272,
+    "exposure": 0.58,
+    "camUrl": ""
+  },
+  {
+    "id": "la-reserva",
+    "name": "La Reserva",
+    "zone": "Punta Mogotes",
+    "lat": -38.0548,
+    "lon": -57.5386,
+    "idealSwellDeg": 95,
+    "offshoreWindDeg": 275,
+    "exposure": 0.68,
+    "camUrl": ""
+  },
+  {
     "id": "mariano",
     "name": "Mariano",
     "zone": "Punta Mogotes",
-    "lat": -38.07400,
-    "lon": -57.53780,
+    "lat": -38.083527869054855,
+    "lon": -57.53784327707592,
     "idealSwellDeg": 100,
     "offshoreWindDeg": 280,
     "exposure": 0.75,
