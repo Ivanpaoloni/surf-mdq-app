@@ -154,17 +154,6 @@
     "camUrl": ""
   },
   {
-    "id": "mariano",
-    "name": "Mariano",
-    "zone": "Punta Mogotes",
-    "lat": -38.083527869054855,
-    "lon": -57.53784327707592,
-    "idealSwellDeg": 100,
-    "offshoreWindDeg": 280,
-    "exposure": 0.75,
-    "camUrl": ""
-  },
-  {
     "id": "waikiki",
     "name": "Waikiki",
     "zone": "Punta Mogotes Sur",
@@ -176,9 +165,20 @@
     "camUrl": "https://estadodelmar.com.ar/camaras/waikiki/"
   },
   {
+    "id": "mariano",
+    "name": "Mariano",
+    "zone": "Mar del Plata Sur",
+    "lat": -38.083527869054855,
+    "lon": -57.53784327707592,
+    "idealSwellDeg": 100,
+    "offshoreWindDeg": 280,
+    "exposure": 0.75,
+    "camUrl": ""
+  },
+  {
     "id": "guillermo",
     "name": "Guillermo",
-    "zone": "Punta Mogotes Sur",
+    "zone": "Mar del Plata Sur",
     "lat": -38.085405273460054,
     "lon": -57.53887897373059,
     "idealSwellDeg": 118,
