@@ -114,6 +114,45 @@
     "exposure": 0.65
   },
   {
+    "id": "waimea",
+    "name": "Waimea",
+    "zone": "Cabo Corrientes / Escollera Norte",
+    "lat": -38.0235,
+    "lon": -57.5273,
+    "idealSwellDeg": 120,
+    "offshoreWindDeg": 315,
+    "exposure": 0.65,
+    "cams": [
+      {
+        "label": "Estado del Mar",
+        "source": "estadodelmar",
+        "url": "https://estadodelmar.com.ar/camaras/waimea/"
+      }
+    ]
+  },
+  {
+    "id": "la-normandina",
+    "name": "La Normandina",
+    "zone": "Playa Grande Norte",
+    "lat": -38.0252,
+    "lon": -57.5305,
+    "idealSwellDeg": 110,
+    "offshoreWindDeg": 290,
+    "exposure": 0.75,
+    "cams": [
+      {
+        "label": "Estado del Mar",
+        "source": "estadodelmar",
+        "url": "https://video2.estadodelmar.com.ar/player/waimea"
+      },
+      {
+        "label": "Estado del Mar (sitio)",
+        "source": "estadodelmar",
+        "url": "https://estadodelmar.com.ar/camaras/la-normandina/"
+      }
+    ]
+  },
+  {
     "id": "biologia",
     "name": "Biología (Playa Grande)",
     "zone": "Playa Grande",
