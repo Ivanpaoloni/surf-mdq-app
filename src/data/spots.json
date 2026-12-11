@@ -157,7 +157,7 @@
     "offshoreWindDeg": 270,
     "exposure": 0.75,
     "cams": [
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/playagrande/" }
+      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/playagrande" }
     ]
   },
   {
