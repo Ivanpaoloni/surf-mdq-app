@@ -9,8 +9,8 @@
     "offshoreWindDeg": 290,
     "exposure": 0.80,
     "cams": [
-      { "label": "Estado del Mar (sitio)", "source": "estadodelmar", "url": "https://estadodelmar.com.ar/camaras/sun-rider/" },
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/SunRider" }
+      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video.estadodelmar.com.ar/player/SUNRIDER" },
+      { "label": "Lineup Surf", "source": "lineup", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/sun-rider-1019" }
     ]
   },
   {
@@ -123,7 +123,7 @@
     "offshoreWindDeg": 270,
     "exposure": 0.75,
     "cams": [
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://estadodelmar.com.ar/camaras/playa-grande/" }
+      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/playagrande/" }
     ]
   },
   {
