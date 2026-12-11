@@ -1,4 +1,4 @@
-import { Video } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import type { SpotCamera } from '../services/surfRating';
 
 interface SpotCameraLinksProps {
@@ -11,7 +11,7 @@ export default function SpotCameraLinks({ cameras, compact = false }: SpotCamera
     <>
       {cameras.map((camera) => (
         <a
-          key={`${camera.source}-${camera.url}`}
+          key={camera.url}
           href={camera.url}
           target="_blank"
           rel="noopener noreferrer"
@@ -19,11 +19,11 @@ export default function SpotCameraLinks({ cameras, compact = false }: SpotCamera
           aria-label={`Abrir cámara en ${camera.label}`}
           className={
             compact
-              ? 'inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 lg:w-auto lg:px-3'
-              : 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:focus-visible:ring-zinc-600'
+              ? 'inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 lg:w-auto lg:px-3'
+              : 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-xs transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200'
           }
         >
-          <Video size={15} strokeWidth={1.75} className="shrink-0 text-slate-600 dark:text-slate-300" />
+          <Camera size={15} strokeWidth={1.75} className="shrink-0 text-sky-600" />
           <span className={compact ? 'hidden lg:inline' : undefined}>{camera.label}</span>
         </a>
       ))}

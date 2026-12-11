@@ -2,19 +2,20 @@ import { useState } from 'react';
 
 interface LiveCamEmbedProps {
   spotName: string;
+  cameraLabel: string;
   url: string;
 }
 
-export default function LiveCamEmbed({ spotName, url }: LiveCamEmbedProps) {
+export default function LiveCamEmbed({ spotName, cameraLabel, url }: LiveCamEmbedProps) {
   const [isLoading, setIsLoading] = useState(true);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-      <div className="relative aspect-video w-full bg-zinc-100 dark:bg-zinc-800">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <div className="relative aspect-video w-full bg-slate-100">
         {isLoading && (
           <div
             aria-label="Cargando cámara en vivo"
-            className="absolute inset-0 animate-pulse bg-zinc-200 dark:bg-zinc-700"
+            className="absolute inset-0 animate-pulse bg-slate-200"
           />
         )}
         <iframe
@@ -27,13 +28,13 @@ export default function LiveCamEmbed({ spotName, url }: LiveCamEmbedProps) {
           className="absolute inset-0 h-full w-full border-0"
         />
       </div>
-      <div className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
-        <span className="text-zinc-500 dark:text-zinc-400">Fuente: Estado del Mar</span>
+      <div className="flex items-center justify-between gap-3 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+        <span>{cameraLabel}</span>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 font-medium text-sky-700 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
+          className="shrink-0 font-medium text-sky-600 hover:underline"
         >
           Abrir en sitio original
         </a>

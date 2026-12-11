@@ -3,8 +3,8 @@ import { getRepresentativeWeatherCode } from './weather';
 
 export interface SpotCamera {
   label: string;
-  source: 'estadodelmar' | 'lineup';
   url: string;
+  embeddable?: boolean;
 }
 
 export interface SpotConfig {
@@ -16,6 +16,7 @@ export interface SpotConfig {
   idealSwellDeg: number;
   offshoreWindDeg: number;
   exposure?: number;
+  description?: string;
   cams?: SpotCamera[];
 }
 

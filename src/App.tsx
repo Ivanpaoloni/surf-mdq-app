@@ -36,13 +36,13 @@ import {
   ChevronDown,
   ChevronRight,
   Waves,
-  Video,
   Map as MapIcon,
   Compass,
   AlertCircle,
   RotateCw,
   WifiOff,
   BarChart3,
+  Camera,
 } from 'lucide-react';
 
 type ActiveTab = 'forecast' | 'map' | 'guide';
@@ -104,9 +104,8 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('forecast');
   const [selectedSpot, setSelectedSpot] = useState<SpotConfig>(() => getInitialSpot(spots));
-  const selectedLiveCam = selectedSpot.cams?.find(
-    (camera) => camera.source === 'estadodelmar' && camera.url.includes('/player/'),
-  );
+  const [selectedLiveCamIndex, setSelectedLiveCamIndex] = useState(0);
+  const selectedLiveCam = selectedSpot.cams?.[selectedLiveCamIndex];
   const [stepHours, setStepHours] = useState<number>(() => getInitialStepHours());
   const [expandedTime, setExpandedTime] = useState<string | null>(null);
   const [isLiveCamOpen, setIsLiveCamOpen] = useState(false);
@@ -212,6 +211,7 @@ export default function App() {
 
   const handleSelectSpot = (spot: SpotConfig) => {
     setSelectedSpot(spot);
+    setSelectedLiveCamIndex(0);
     setExpandedTime(null);
     setIsLiveCamOpen(false);
     setNowMs(Date.now());
@@ -673,30 +673,65 @@ export default function App() {
                       />
                     )}
 
-                    {selectedLiveCam && (
-                      <section className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900">
+                    {selectedSpot.cams && selectedSpot.cams.length > 0 && (
+                      <section className="rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-xs">
                         <button
                           type="button"
                           aria-expanded={isLiveCamOpen}
                           onClick={() => setIsLiveCamOpen((isOpen) => !isOpen)}
-                          className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-zinc-800 transition-colors hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 dark:text-zinc-200 dark:hover:text-white"
+                          className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-slate-800 transition-colors hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
                         >
                           <span className="inline-flex items-center gap-2">
-                            <Video size={15} strokeWidth={1.75} className="text-sky-700 dark:text-sky-400" />
+                            <Camera size={15} strokeWidth={1.75} className="text-sky-600" />
                             Ver cámara en vivo
                           </span>
                           <ChevronDown
                             size={15}
-                            className={`shrink-0 text-zinc-500 transition-transform ${isLiveCamOpen ? 'rotate-180' : ''}`}
+                            className={`shrink-0 text-slate-500 transition-transform ${isLiveCamOpen ? 'rotate-180' : ''}`}
                           />
                         </button>
                         {isLiveCamOpen && (
-                          <div className="mt-3">
-                            <LiveCamEmbed
-                              key={selectedSpot.id}
-                              spotName={selectedSpot.name}
-                              url={selectedLiveCam.url}
-                            />
+                          <div className="mt-3 space-y-3">
+                            {selectedSpot.cams.length > 1 && (
+                              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Seleccionar cámara">
+                                {selectedSpot.cams.map((camera, index) => {
+                                  const isSelected = index === selectedLiveCamIndex;
+                                  return (
+                                    <button
+                                      key={camera.url}
+                                      type="button"
+                                      role="tab"
+                                      aria-selected={isSelected}
+                                      onClick={() => setSelectedLiveCamIndex(index)}
+                                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 ${
+                                        isSelected
+                                          ? 'border-sky-200 bg-sky-50 text-sky-700'
+                                          : 'border-transparent text-slate-500 hover:bg-slate-50'
+                                      }`}
+                                    >
+                                      {camera.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                            {selectedLiveCam?.embeddable ? (
+                              <LiveCamEmbed
+                                key={selectedLiveCam.url}
+                                spotName={selectedSpot.name}
+                                cameraLabel={selectedLiveCam.label}
+                                url={selectedLiveCam.url}
+                              />
+                            ) : selectedLiveCam ? (
+                              <a
+                                href={selectedLiveCam.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex w-full items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-sm font-medium text-sky-700 transition-colors hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
+                              >
+                                Abrir cámara en sitio original
+                              </a>
+                            ) : null}
                           </div>
                         )}
                       </section>
