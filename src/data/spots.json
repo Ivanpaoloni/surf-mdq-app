@@ -116,7 +116,7 @@
   {
     "id": "waimea",
     "name": "Waimea",
-    "zone": "Cabo Corrientes / Escollera Norte",
+    "zone": "Playa Grande",
     "lat": -38.0235,
     "lon": -57.5273,
     "idealSwellDeg": 120,
@@ -124,16 +124,16 @@
     "exposure": 0.65,
     "cams": [
       {
-        "label": "Estado del Mar",
+        "label": "Estado del Mar (sitio)",
         "source": "estadodelmar",
-        "url": "https://estadodelmar.com.ar/camaras/waimea/"
+        "url": "https://video2.estadodelmar.com.ar/player/Normandina/"
       }
     ]
   },
   {
     "id": "la-normandina",
     "name": "La Normandina",
-    "zone": "Playa Grande Norte",
+    "zone": "Playa Grande",
     "lat": -38.0252,
     "lon": -57.5305,
     "idealSwellDeg": 110,
@@ -144,11 +144,6 @@
         "label": "Estado del Mar",
         "source": "estadodelmar",
         "url": "https://video2.estadodelmar.com.ar/player/waimea"
-      },
-      {
-        "label": "Estado del Mar (sitio)",
-        "source": "estadodelmar",
-        "url": "https://estadodelmar.com.ar/camaras/la-normandina/"
       }
     ]
   },
