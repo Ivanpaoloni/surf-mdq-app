@@ -41,7 +41,7 @@
     "idealSwellDeg": 110,
     "offshoreWindDeg": 285,
     "exposure": 0.80,
-    "camUrl": ""
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/daprotis-1080"
   },
   {
     "id": "cardiel",
@@ -52,7 +52,7 @@
     "idealSwellDeg": 110,
     "offshoreWindDeg": 290,
     "exposure": 0.75,
-    "camUrl": "https://estadodelmar.com.ar/camaras/cardiel/"
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/cardiel-1021"
   },
   {
     "id": "la-perla",
@@ -63,7 +63,7 @@
     "idealSwellDeg": 85,
     "offshoreWindDeg": 260,
     "exposure": 0.70,
-    "camUrl": ""
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/la-perla/terrazas-mar-del-plata-1022"
   },
   {
     "id": "la-pepita",
@@ -188,25 +188,25 @@
   },
   {
     "id": "la-maquinita",
-    "name": "La Maquinita",
+    "name": "Honu Beach - La Maquinita",
     "zone": "Mar del Plata Sur",
-    "lat": -38.08782914521237,
-    "lon": -57.540898559683185,
+    "lat": -38.08867405040153,
+    "lon": -57.541330110867136,
     "idealSwellDeg": 122,
     "offshoreWindDeg": 305,
     "exposure": 0.90,
-    "camUrl": ""
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/honu-beach-1035"
   },
   {
-    "id": "honu-beach",
-    "name": "Honu Beach (El Faro)",
+    "id": "playa-serena",
+    "name": "Playa Serena",
     "zone": "Mar del Plata Sur",
-    "lat": -38.08947405040153,
-    "lon": -57.541330110867136,
-    "idealSwellDeg": 125,
-    "offshoreWindDeg": 310,
+    "lat": -38.11012821243471, 
+    "lon": -57.575956976544134,
+    "idealSwellDeg": 135,
+    "offshoreWindDeg": 315,
     "exposure": 0.95,
-    "camUrl": "https://estadodelmar.com.ar/camaras/honu-beach/"
+    "camUrl": ""
   },
   {
     "id": "playa-pura-vida",
@@ -220,6 +220,17 @@
     "camUrl": ""
   },
   {
+    "id": "playa-san-carlos",
+    "name": "Playa San Carlos",
+    "zone": "Mar del Plata Sur",
+    "lat": -38.115358202505334, 
+    "lon": -57.58702571554506,
+    "idealSwellDeg": 138,
+    "offshoreWindDeg": 320,
+    "exposure": 0.95,
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/playa-san-carlos-1084"
+  },
+  {
     "id": "acantilados",
     "name": "Acantilados",
     "zone": "Mar del Plata Sur",
@@ -227,17 +238,6 @@
     "lon": -57.59158163737491,
     "idealSwellDeg": 138,
     "offshoreWindDeg": 320,
-    "exposure": 0.95,
-    "camUrl": ""
-  },
-  {
-    "id": "playa-serena",
-    "name": "Playa Serena",
-    "zone": "Mar del Plata Sur",
-    "lat": -38.11012821243471, 
-    "lon": -57.575956976544134,
-    "idealSwellDeg": 135,
-    "offshoreWindDeg": 315,
     "exposure": 0.95,
     "camUrl": ""
   },
