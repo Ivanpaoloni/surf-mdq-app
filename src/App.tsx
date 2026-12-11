@@ -28,6 +28,7 @@ import GuideView from './components/GuideView';
 import TideModal from './components/TideModal';
 import TideCurveChart from './components/TideCurveChart';
 import TopSpotsModal from './components/TopSpotsModal';
+import LiveCamEmbed from './components/LiveCamEmbed';
 
 const SurfMap = lazy(() => import('./components/SurfMap'));
 import {
@@ -104,6 +105,7 @@ export default function App() {
   const [selectedSpot, setSelectedSpot] = useState<SpotConfig>(() => getInitialSpot(spots));
   const [stepHours, setStepHours] = useState<number>(() => getInitialStepHours());
   const [expandedTime, setExpandedTime] = useState<string | null>(null);
+  const [isLiveCamOpen, setIsLiveCamOpen] = useState(false);
   const [isTideModalOpen, setIsTideModalOpen] = useState(false);
   const [tideModalDate, setTideModalDate] = useState<string | undefined>(undefined);
   const [isTopSpotsOpen, setIsTopSpotsOpen] = useState(false);
@@ -207,6 +209,7 @@ export default function App() {
   const handleSelectSpot = (spot: SpotConfig) => {
     setSelectedSpot(spot);
     setExpandedTime(null);
+    setIsLiveCamOpen(false);
     setNowMs(Date.now());
     setFetchTrigger((prev) => (prev.force ? { attempt: prev.attempt, force: false } : prev));
   };
@@ -674,6 +677,35 @@ export default function App() {
                         onRefresh={handleRetryForecast}
                         onOpenTideModal={openTideModal}
                       />
+                    )}
+
+                    {selectedSpot.liveCam && (
+                      <section className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900">
+                        <button
+                          type="button"
+                          aria-expanded={isLiveCamOpen}
+                          onClick={() => setIsLiveCamOpen((isOpen) => !isOpen)}
+                          className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-zinc-800 transition-colors hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 dark:text-zinc-200 dark:hover:text-white"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Video size={15} strokeWidth={1.75} className="text-sky-700 dark:text-sky-400" />
+                            Ver cámara en vivo
+                          </span>
+                          <ChevronDown
+                            size={15}
+                            className={`shrink-0 text-zinc-500 transition-transform ${isLiveCamOpen ? 'rotate-180' : ''}`}
+                          />
+                        </button>
+                        {isLiveCamOpen && (
+                          <div className="mt-3">
+                            <LiveCamEmbed
+                              key={selectedSpot.id}
+                              spotName={selectedSpot.name}
+                              url={selectedSpot.liveCam.url}
+                            />
+                          </div>
+                        )}
+                      </section>
                     )}
 
                   {/* Curva de marea de hoy inline (solo desktop) */}

@@ -8,7 +8,8 @@
     "idealSwellDeg": 110,
     "offshoreWindDeg": 290,
     "exposure": 0.80,
-    "camUrl": "https://estadodelmar.com.ar/camaras/sun-rider/"
+    "camUrl": "https://estadodelmar.com.ar/camaras/sun-rider/",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/SunRider" }
   },
   {
     "id": "morgan",
@@ -30,7 +31,12 @@
     "idealSwellDeg": 110,
     "offshoreWindDeg": 290,
     "exposure": 0.80,
-    "camUrl": "https://estadodelmar.com.ar/camaras/la-40/"
+    "camUrl": "https://estadodelmar.com.ar/camaras/la-40/",
+    "liveCam": 
+    { 
+      "source": "estadodelmar", 
+      "url": "https://video2.estadodelmar.com.ar/player/LA40P" 
+    }
   },
   {
     "id": "daprotis",
@@ -41,7 +47,8 @@
     "idealSwellDeg": 110,
     "offshoreWindDeg": 285,
     "exposure": 0.80,
-    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/daprotis-1080"
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/daprotis-1080",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Daprotis" }
   },
   {
     "id": "cardiel",
@@ -52,7 +59,8 @@
     "idealSwellDeg": 110,
     "offshoreWindDeg": 290,
     "exposure": 0.75,
-    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/cardiel-1021"
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/cardiel-1021",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Cardiel" }
   },
   {
     "id": "la-perla",
@@ -74,7 +82,8 @@
     "idealSwellDeg": 80,
     "offshoreWindDeg": 270,
     "exposure": 0.65,
-    "camUrl": ""
+    "camUrl": "https://video2.estadodelmar.com.ar/player/PEPITA",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/PEPITA" }
   },
   {
     "id": "varese",
@@ -85,7 +94,8 @@
     "idealSwellDeg": 90,
     "offshoreWindDeg": 270,
     "exposure": 0.50,
-    "camUrl": "https://estadodelmar.com.ar/camaras/varese/"
+    "camUrl": "https://estadodelmar.com.ar/camaras/varese/",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Varese" }
   },
   {
     "id": "cabo-corrientes",
@@ -107,7 +117,10 @@
     "idealSwellDeg": 95,
     "offshoreWindDeg": 270,
     "exposure": 0.75,
-    "camUrl": "https://estadodelmar.com.ar/camaras/playa-grande/"
+    "camUrl": "https://estadodelmar.com.ar/camaras/playa-grande/",
+    "liveCam": { 
+      "source": "estadodelmar", 
+    "url": "https://video2.estadodelmar.com.ar/player/PlayaGrande" }
   },
   {
     "id": "yacht",
@@ -162,7 +175,12 @@
     "idealSwellDeg": 90,
     "offshoreWindDeg": 270,
     "exposure": 0.60,
-    "camUrl": "https://estadodelmar.com.ar/camaras/waikiki/"
+    "camUrl": "https://estadodelmar.com.ar/camaras/waikiki/",
+    "liveCam": 
+    { 
+      "source": "estadodelmar", 
+      "url": "https://video2.estadodelmar.com.ar/player/Waikiki" 
+    }
   },
   {
     "id": "mariano",
@@ -173,7 +191,9 @@
     "idealSwellDeg": 100,
     "offshoreWindDeg": 280,
     "exposure": 0.75,
-    "camUrl": ""
+    "camUrl": "",
+    "liveCam": { "source": "estadodelmar", 
+    "url": "https://video2.estadodelmar.com.ar/player/Mariano" }
   },
   {
     "id": "guillermo",
@@ -195,7 +215,8 @@
     "idealSwellDeg": 122,
     "offshoreWindDeg": 305,
     "exposure": 0.90,
-    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/honu-beach-1035"
+    "camUrl": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/honu-beach-1035",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/HonuBeach" }
   },
   {
     "id": "playa-serena",
@@ -206,7 +227,8 @@
     "idealSwellDeg": 135,
     "offshoreWindDeg": 315,
     "exposure": 0.95,
-    "camUrl": ""
+    "camUrl": "https://video2.estadodelmar.com.ar/player/PlayaSerena",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/PlayaSerena" }
   },
   {
     "id": "playa-pura-vida",
@@ -217,7 +239,8 @@
     "idealSwellDeg": 138,
     "offshoreWindDeg": 320,
     "exposure": 0.95,
-    "camUrl": ""
+    "camUrl": "https://video.estadodelmar.com.ar/player/puravida",
+    "liveCam": { "source": "estadodelmar", "url": "https://video.estadodelmar.com.ar/player/puravida" }
   },
   {
     "id": "playa-san-carlos",
@@ -239,18 +262,21 @@
     "idealSwellDeg": 138,
     "offshoreWindDeg": 320,
     "exposure": 0.95,
-    "camUrl": ""
+    "camUrl": "",
+    "liveCam": { "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Acantilados" }
   },
   {
     "id": "luna-roja",
-    "name": "3Luna Roja",
+    "name": "Luna Roja",
     "zone": "Chapadmalal",
     "lat": -38.17352,
     "lon": -57.63824,
     "idealSwellDeg": 140,
     "offshoreWindDeg": 320,
     "exposure": 1.00,
-    "camUrl": ""
+    "camUrl": "https://video.estadodelmar.com.ar/player/luanroja",
+    "liveCam": { "source": "estadodelmar", 
+    "url": "https://video.estadodelmar.com.ar/player/luanroja" }
   },
   {
     "id": "cruz-del-sur",

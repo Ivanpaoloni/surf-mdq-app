@@ -11,6 +11,10 @@ export interface SpotConfig {
   offshoreWindDeg: number;
   exposure?: number;
   camUrl?: string;
+  liveCam?: {
+    source: 'estadodelmar';
+    url: string;
+  };
 }
 
 export type Spot = SpotConfig;
