@@ -8,6 +8,7 @@ import {
   type SpotConfig,
 } from '../services/surfRating';
 import type { ForecastData } from '../services/openMeteo';
+import SpotCameraLinks from './SpotCameraLinks';
 import {
   degToCompass,
   formatWindQualityLabel,
@@ -29,7 +30,6 @@ import {
   ExternalLink,
   Globe,
   ArrowDown,
-  Video,
 } from 'lucide-react';
 
 export type PlaceCity = 'Mar del Plata' | 'Chapadmalal' | 'Miramar';
@@ -583,16 +583,8 @@ export default function SurfMap({
                     Ver pronóstico
                   </button>
 
-                  {selected.data.camUrl && (
-                    <a
-                      href={selected.data.camUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 bg-white hover:bg-zinc-50 text-zinc-800 font-medium text-sm py-2.5 rounded-xl border border-zinc-200 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
-                    >
-                      <Video size={15} strokeWidth={1.75} className="text-zinc-600" />
-                      Cámara
-                    </a>
+                  {selected.data.cams && (
+                    <SpotCameraLinks cameras={selected.data.cams} />
                   )}
 
                   <a

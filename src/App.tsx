@@ -29,6 +29,7 @@ import TideModal from './components/TideModal';
 import TideCurveChart from './components/TideCurveChart';
 import TopSpotsModal from './components/TopSpotsModal';
 import LiveCamEmbed from './components/LiveCamEmbed';
+import SpotCameraLinks from './components/SpotCameraLinks';
 
 const SurfMap = lazy(() => import('./components/SurfMap'));
 import {
@@ -103,6 +104,9 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('forecast');
   const [selectedSpot, setSelectedSpot] = useState<SpotConfig>(() => getInitialSpot(spots));
+  const selectedLiveCam = selectedSpot.cams?.find(
+    (camera) => camera.source === 'estadodelmar' && camera.url.includes('/player/'),
+  );
   const [stepHours, setStepHours] = useState<number>(() => getInitialStepHours());
   const [expandedTime, setExpandedTime] = useState<string | null>(null);
   const [isLiveCamOpen, setIsLiveCamOpen] = useState(false);
@@ -546,18 +550,8 @@ export default function App() {
                   <BarChart3 size={16} strokeWidth={1.75} />
                 </button>
 
-                {selectedSpot.camUrl && (
-                  <a
-                    href={selectedSpot.camUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Ver cámara en vivo"
-                    aria-label="Ver cámara en vivo"
-                    className="inline-flex items-center justify-center gap-1.5 w-9 h-9 lg:w-auto lg:px-3 text-xs font-medium text-slate-800 hover:text-slate-950 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors shrink-0"
-                  >
-                    <Video size={15} strokeWidth={1.75} className="text-slate-600" />
-                    <span className="hidden lg:inline">Cámara</span>
-                  </a>
+                {selectedSpot.cams && (
+                  <SpotCameraLinks cameras={selectedSpot.cams} compact />
                 )}
               </div>
             )}
@@ -679,7 +673,7 @@ export default function App() {
                       />
                     )}
 
-                    {selectedSpot.liveCam && (
+                    {selectedLiveCam && (
                       <section className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900">
                         <button
                           type="button"
@@ -701,7 +695,7 @@ export default function App() {
                             <LiveCamEmbed
                               key={selectedSpot.id}
                               spotName={selectedSpot.name}
-                              url={selectedSpot.liveCam.url}
+                              url={selectedLiveCam.url}
                             />
                           </div>
                         )}

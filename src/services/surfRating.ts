@@ -1,6 +1,12 @@
 import type { ForecastData } from './openMeteo';
 import { getRepresentativeWeatherCode } from './weather';
 
+export interface SpotCamera {
+  label: string;
+  source: 'estadodelmar' | 'lineup';
+  url: string;
+}
+
 export interface SpotConfig {
   id: string;
   name: string;
@@ -10,11 +16,7 @@ export interface SpotConfig {
   idealSwellDeg: number;
   offshoreWindDeg: number;
   exposure?: number;
-  camUrl?: string;
-  liveCam?: {
-    source: 'estadodelmar';
-    url: string;
-  };
+  cams?: SpotCamera[];
 }
 
 export type Spot = SpotConfig;
