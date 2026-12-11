@@ -61,8 +61,7 @@
     "offshoreWindDeg": 290,
     "exposure": 0.75,
     "cams": [
-      { "label": "Lineup Surf", "source": "lineup", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/cardiel-1021" },
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Cardiel" }
+      { "label": "Lineup Surf", "source": "lineup", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/cardiel-1021" }
     ]
   },
   {
@@ -101,8 +100,7 @@
     "offshoreWindDeg": 270,
     "exposure": 0.50,
     "cams": [
-      { "label": "Estado del Mar (sitio)", "source": "estadodelmar", "url": "https://estadodelmar.com.ar/camaras/varese/" },
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Varese" }
+      { "label": "Lineup Surf", "source": "lineup", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/bahia-varese-1077" }
     ]
   },
   {
@@ -125,8 +123,7 @@
     "offshoreWindDeg": 270,
     "exposure": 0.75,
     "cams": [
-      { "label": "Estado del Mar (sitio)", "source": "estadodelmar", "url": "https://estadodelmar.com.ar/camaras/playa-grande/" },
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/PlayaGrande" }
+      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://estadodelmar.com.ar/camaras/playa-grande/" }
     ]
   },
   {
@@ -182,9 +179,7 @@
     "offshoreWindDeg": 270,
     "exposure": 0.60,
     "cams": [
-      { "label": "Estado del Mar (sitio)", "source": "estadodelmar", "url": "https://estadodelmar.com.ar/camaras/waikiki/" },
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/Waikiki" }
-    ]
+      { "label": "Lineup Surf", "source": "lineup", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/punta-cantera/waikiki-kikiwai-11028/" }    ]
   },
   {
     "id": "mariano",
@@ -233,7 +228,7 @@
     "offshoreWindDeg": 315,
     "exposure": 0.95,
     "cams": [
-      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/PlayaSerena" }
+      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video2.estadodelmar.com.ar/player/serenasur" }
     ]
   },
   {
@@ -309,7 +304,10 @@
     "lon": -57.67750,
     "idealSwellDeg": 145,
     "offshoreWindDeg": 325,
-    "exposure": 1.00
+    "exposure": 1.00,
+    "cams": [
+      { "label": "Estado del Mar", "source": "estadodelmar", "url": "https://video5.estadodelmar.com.ar/player/chapadmal5" }
+    ]
   },
   {
     "id": "el-muelle-miramar",
