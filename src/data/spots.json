@@ -46,8 +46,8 @@
     "offshoreWindDeg": 285,
     "exposure": 0.80,
     "cams": [
-      { "label": "Lineup Surf", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/daprotis-1080", "embeddable": false },
-      { "label": "Estado del Mar", "url": "https://video2.estadodelmar.com.ar/player/Daprotis", "embeddable": true }
+      { "label": "Estado del Mar", "url": "https://video2.estadodelmar.com.ar/player/Daprotis", "embeddable": true },
+      { "label": "Lineup Surf", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/daprotis-1080", "embeddable": false }
     ]
   },
   {
@@ -242,8 +242,8 @@
     "offshoreWindDeg": 305,
     "exposure": 0.90,
     "cams": [
-      { "label": "Lineup Surf", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/honu-beach-1035", "embeddable": false },
-      { "label": "Estado del Mar", "url": "https://video2.estadodelmar.com.ar/player/HonuBeach", "embeddable": true }
+      { "label": "Estado del Mar", "url": "https://video2.estadodelmar.com.ar/player/HonuBeach", "embeddable": true },
+      { "label": "Lineup Surf", "url": "https://lineup.surf/es/spots/argentina/buenos-aires/mar-del-plata/honu-beach-1035", "embeddable": false }
     ]
   },
   {
