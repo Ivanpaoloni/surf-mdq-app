@@ -42,6 +42,19 @@ export interface HourlyConditions {
 
 export type WindQuality = 'calm' | 'offshore' | 'cross' | 'onshore';
 
+export function getWindQualityForSpot(
+  windSpeed: number,
+  windDirection: number,
+  spot: SpotConfig
+): WindQuality {
+  if (windSpeed <= 6) return 'calm';
+
+  const windAngle = angularDiff(windDirection, spot.offshoreWindDeg);
+  if (windAngle <= 35) return 'offshore';
+  if (windAngle > 115) return 'onshore';
+  return 'cross';
+}
+
 export interface SurfRatingResult {
   stars: number; // 0 a 5
   windQuality: WindQuality;
@@ -283,14 +296,7 @@ export function calculateSurfRating(
   const rawPower = Math.pow(cond.waveHeight, 2) * cond.wavePeriod;
   const energyScore = Math.round(rawPower * 10) / 10;
 
-  // Clasificación direccional del viento:
-  // - <= 6 km/h: Calmo (siempre favorable/verde, nunca Onshore rojo)
-  // - Offshore puro <= 35°, Cross 36°..115°, Onshore > 115°
-  const windAngle = angularDiff(cond.windDirection, spot.offshoreWindDeg);
-  let windQuality: WindQuality = 'cross';
-  if (cond.windSpeed <= 6) windQuality = 'calm';
-  else if (windAngle <= 35) windQuality = 'offshore';
-  else if (windAngle > 115) windQuality = 'onshore';
+  const windQuality = getWindQualityForSpot(cond.windSpeed, cond.windDirection, spot);
 
   // 1. Altura efectiva considerando exposición, orientación direccional, período y aporte del swell secundario
   const primaryComp = {

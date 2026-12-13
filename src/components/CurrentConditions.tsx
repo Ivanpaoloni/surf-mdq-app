@@ -22,6 +22,7 @@ import {
   getWindDotColor,
 } from '../utils/surfFormat';
 import WeatherIcon from './WeatherIcon';
+import SpotAerialCard from './SpotAerialCard';
 import {
   ArrowDown,
   Check,
@@ -433,6 +434,17 @@ export default function CurrentConditions({
           </div>
         </div>
       </div>
+
+      <SpotAerialCard
+        spot={spot}
+        swell1={currentPrimarySwell}
+        swell2={currentSecondarySwell}
+        wind={{
+          speed: currentPoint.windSpeed,
+          gusts: currentPoint.windGusts ?? undefined,
+          direction: currentPoint.windDirection,
+        }}
+      />
 
       {updatedLabel && (
         <div className="px-1 flex items-center gap-1.5">
