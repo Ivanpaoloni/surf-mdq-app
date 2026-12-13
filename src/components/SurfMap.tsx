@@ -109,11 +109,13 @@ export default function SurfMap({
   const baseLayerRef = useRef<L.LayerGroup | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const focusTargetRef = useRef<FocusTarget | null>(focusTarget);
+  const coordsTimeoutRef = useRef<number | null>(null);
 
   const [userSelection, setUserSelection] = useState<{
     focus: FocusTarget | null;
     item: SelectedItem;
   } | null>(null);
+  const [copiedCoords, setCopiedCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [mapStyle, setMapStyle] = useState<'dark' | 'satellite'>('dark');
   const [layers, setLayers] = useState({
     spots: true,
@@ -160,6 +162,35 @@ export default function SurfMap({
       setUserSelection({ focus: focusTargetRef.current, item: null });
     });
 
+    let handleContextMenu: ((e: L.LeafletMouseEvent) => void) | null = null;
+    if (import.meta.env.DEV) {
+      handleContextMenu = async (e: L.LeafletMouseEvent) => {
+        e.originalEvent.preventDefault();
+        const lat = Number(e.latlng.lat.toFixed(5));
+        const lon = Number(e.latlng.lng.toFixed(5));
+
+        if (coordsTimeoutRef.current !== null) {
+          window.clearTimeout(coordsTimeoutRef.current);
+          coordsTimeoutRef.current = null;
+        }
+
+        try {
+          await navigator.clipboard.writeText(`"lat": ${lat},\n"lon": ${lon}`);
+          if (mapRef.current !== map) return;
+          setCopiedCoords({ lat, lon });
+          coordsTimeoutRef.current = window.setTimeout(() => {
+            setCopiedCoords(null);
+            coordsTimeoutRef.current = null;
+          }, 2500);
+        } catch (error) {
+          if (mapRef.current !== map) return;
+          setCopiedCoords(null);
+          console.error('No se pudieron copiar las coordenadas del mapa.', error);
+        }
+      };
+      map.on('contextmenu', handleContextMenu);
+    }
+
     const container = mapContainerRef.current;
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
@@ -171,6 +202,13 @@ export default function SurfMap({
 
     return () => {
       resizeObserver?.disconnect();
+      if (import.meta.env.DEV) {
+        if (handleContextMenu) map.off('contextmenu', handleContextMenu);
+        if (coordsTimeoutRef.current !== null) {
+          window.clearTimeout(coordsTimeoutRef.current);
+          coordsTimeoutRef.current = null;
+        }
+      }
       map.remove();
       mapRef.current = null;
       baseLayerRef.current = null;
@@ -420,6 +458,15 @@ export default function SurfMap({
 
       {/* Contenedor del mapa aislado para que los z-index internos de Leaflet no escapen */}
       <div ref={mapContainerRef} className="h-full w-full z-0 isolate" />
+
+      {import.meta.env.DEV && copiedCoords && (
+        <div
+          role="status"
+          className="absolute right-3 top-20 z-500 rounded-full bg-slate-950/85 px-3 py-1.5 font-mono text-xs text-white shadow-lg"
+        >
+          Copiado: {copiedCoords.lat}, {copiedCoords.lon}
+        </div>
+      )}
 
       {/* Card flotante inferior (en mobile ancho completo abajo; en md+ panel compacto inferior izquierdo) */}
       {selected && (
